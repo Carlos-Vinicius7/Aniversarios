@@ -4,25 +4,25 @@ document.addEventListener('DOMContentLoaded', () => {
     let anoAtual = new Date().getFullYear();
 
     function renderizarCalendario() {
-        const grid = document.getElementById('cal-grid');
+        const gradeCalendario = document.getElementById('cal-grid');
         const titulo = document.getElementById('cal-titulo');
-        if (!grid || !titulo) return;
+        if (!gradeCalendario || !titulo) return;
 
-        const cabecalhos = Array.from(grid.querySelectorAll('.calendar-day-header'));
-        grid.replaceChildren(...cabecalhos);
-        titulo.textContent = `${AppData.MESES[mesAtual]} ${anoAtual}`;
+        const cabecalhos = Array.from(gradeCalendario.querySelectorAll('.calendar-day-header'));
+        gradeCalendario.replaceChildren(...cabecalhos);
+        titulo.textContent = `${DadosAplicacao.MESES[mesAtual]} ${anoAtual}`;
 
         const primeiroDia = new Date(anoAtual, mesAtual, 1).getDay();
         const diasNoMes = new Date(anoAtual, mesAtual + 1, 0).getDate();
         const hoje = new Date();
         const aniversariosPorDia = {};
-        AppData.getAniversariosDoMes(mesAtual, anoAtual).forEach(aniversario => {
+        DadosAplicacao.getAniversariosDoMes(mesAtual, anoAtual).forEach(aniversario => {
             if (!aniversariosPorDia[aniversario.dia]) aniversariosPorDia[aniversario.dia] = [];
             aniversariosPorDia[aniversario.dia].push(aniversario);
         });
 
         const notasPorDia = {};
-        AppData.getNotas().forEach(nota => {
+        DadosAplicacao.getNotas().forEach(nota => {
             if (!nota.data) return;
             const [ano, mes, dia] = nota.data.split('-').map(Number);
             if (ano === anoAtual && mes - 1 === mesAtual) {
@@ -31,10 +31,10 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
-        for (let vazio = 0; vazio < primeiroDia; vazio++) {
+        for (let estadoVazio = 0; estadoVazio < primeiroDia; estadoVazio++) {
             const celula = document.createElement('div');
             celula.className = 'calendar-day empty';
-            grid.appendChild(celula);
+            gradeCalendario.appendChild(celula);
         }
 
         for (let dia = 1; dia <= diasNoMes; dia++) {
@@ -44,7 +44,7 @@ document.addEventListener('DOMContentLoaded', () => {
             celula.dataset.date = `${anoAtual}-${String(mesAtual + 1).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
             celula.tabIndex = 0;
             celula.setAttribute('role', 'button');
-            celula.setAttribute('aria-label', `Ver detalhes de ${dia} de ${AppData.MESES[mesAtual]} de ${anoAtual}`);
+            celula.setAttribute('aria-label', `Ver detalhes de ${dia} de ${DadosAplicacao.MESES[mesAtual]} de ${anoAtual}`);
 
             const numero = document.createElement('span');
             numero.className = 'calendar-day-number';
@@ -52,11 +52,11 @@ document.addEventListener('DOMContentLoaded', () => {
             celula.appendChild(numero);
 
             (aniversariosPorDia[dia] || []).forEach(aniversario => {
-                const evento = document.createElement('div');
-                evento.className = 'calendar-event';
-                evento.title = `${aniversario.nome} - ${aniversario.idade} anos`;
-                evento.textContent = `🎂 ${aniversario.nome.split(' ')[0]} (${aniversario.idade})`;
-                celula.appendChild(evento);
+                const eventoCalendario = document.createElement('div');
+                eventoCalendario.className = 'calendar-event';
+                eventoCalendario.title = `${aniversario.nome} - ${aniversario.idade} anos`;
+                eventoCalendario.textContent = `🎂 ${aniversario.nome.split(' ')[0]} (${aniversario.idade})`;
+                celula.appendChild(eventoCalendario);
             });
 
             (notasPorDia[dia] || []).forEach(nota => {
@@ -66,15 +66,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 eventoNota.textContent = `📝 ${nota.titulo}`;
                 celula.appendChild(eventoNota);
             });
-            grid.appendChild(celula);
+            gradeCalendario.appendChild(celula);
         }
 
-        const resto = (primeiroDia + diasNoMes) % 7;
-        if (resto > 0) {
-            for (let vazio = 0; vazio < 7 - resto; vazio++) {
+        const diasRestantes = (primeiroDia + diasNoMes) % 7;
+        if (diasRestantes > 0) {
+            for (let estadoVazio = 0; estadoVazio < 7 - diasRestantes; estadoVazio++) {
                 const celula = document.createElement('div');
                 celula.className = 'calendar-day empty';
-                grid.appendChild(celula);
+                gradeCalendario.appendChild(celula);
             }
         }
 
@@ -89,17 +89,17 @@ document.addEventListener('DOMContentLoaded', () => {
         const titulo = document.getElementById('cal-dia-titulo');
         const aniversariosContainer = document.getElementById('cal-dia-aniversarios');
         const notasContainer = document.getElementById('cal-dia-notas');
-        const vazio = document.getElementById('cal-dia-vazio');
-        const aniversarios = AppData.getAniversariosDoMes(mes - 1, ano)
+        const estadoVazio = document.getElementById('cal-dia-vazio');
+        const aniversarios = DadosAplicacao.getAniversariosDoMes(mes - 1, ano)
             .filter(aniversario => aniversario.dia === dia);
-        const notas = AppData.getNotasDoDia(dataISO);
+        const notas = DadosAplicacao.getNotasDoDia(dataISO);
 
         titulo.textContent = dataSelecionada.toLocaleDateString('pt-BR', {
             weekday: 'long', day: '2-digit', month: 'long', year: 'numeric'
         });
         aniversariosContainer.replaceChildren();
         notasContainer.replaceChildren();
-        vazio.hidden = aniversarios.length + notas.length > 0;
+        estadoVazio.hidden = aniversarios.length + notas.length > 0;
 
         aniversarios.forEach(aniversario => {
             const item = document.createElement('div');
@@ -108,7 +108,7 @@ document.addEventListener('DOMContentLoaded', () => {
             item.className = 'border-bottom py-2';
             nome.textContent = aniversario.nome;
             detalhes.className = 'mb-0 text-muted small';
-            detalhes.textContent = `${AppData.formatarDataBR(aniversario.dataNascimento)} · ${aniversario.idade} anos · ${aniversario.grupo}`;
+            detalhes.textContent = `${DadosAplicacao.formatarDataBR(aniversario.dataNascimento)} · ${aniversario.idade} anos · ${aniversario.grupo}`;
             item.append(nome, detalhes);
             aniversariosContainer.appendChild(item);
         });
@@ -130,26 +130,26 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function renderizarListaDoMes() {
-        const container = document.getElementById('cal-lista-mes');
-        const vazio = document.getElementById('cal-lista-mes-vazio');
+        const elementoPai = document.getElementById('cal-lista-mes');
+        const estadoVazio = document.getElementById('cal-lista-mes-vazio');
         const tituloMes = document.getElementById('cal-mes-titulo');
-        if (!container || !vazio || !tituloMes) return;
+        if (!elementoPai || !estadoVazio || !tituloMes) return;
 
-        tituloMes.textContent = `${AppData.MESES[mesAtual]} ${anoAtual}`;
-        container.replaceChildren();
-        const aniversarios = AppData.getAniversariosDoMes(mesAtual, anoAtual);
-        vazio.style.display = aniversarios.length ? 'none' : 'block';
+        tituloMes.textContent = `${DadosAplicacao.MESES[mesAtual]} ${anoAtual}`;
+        elementoPai.replaceChildren();
+        const aniversarios = DadosAplicacao.getAniversariosDoMes(mesAtual, anoAtual);
+        estadoVazio.style.display = aniversarios.length ? 'none' : 'block';
 
         aniversarios.forEach(aniversario => {
             const item = document.createElement('div');
             const texto = document.createElement('p');
-            const data = document.createElement('strong');
+            const dataAtual = document.createElement('strong');
             const grupo = document.createElement('span');
             item.className = 'col-12 mb-2';
             item.style.cssText = 'padding: 12px; border-left: 3px solid var(--accent-purple); background: rgba(157, 78, 221, 0.08);';
-            data.textContent = `${String(aniversario.dia).padStart(2, '0')} de ${AppData.MESES[mesAtual]}`;
+            dataAtual.textContent = `${String(aniversario.dia).padStart(2, '0')} de ${DadosAplicacao.MESES[mesAtual]}`;
             texto.className = 'mb-1';
-            texto.append(data);
+            texto.append(dataAtual);
             const nome = document.createElement('span');
             nome.textContent = `${aniversario.nome} - ${aniversario.idade} anos`;
             texto.append(document.createElement('br'), nome);
@@ -157,21 +157,21 @@ document.addEventListener('DOMContentLoaded', () => {
             grupo.style.backgroundColor = 'var(--accent-purple)';
             grupo.textContent = aniversario.grupo;
             item.append(texto, grupo);
-            container.appendChild(item);
+            elementoPai.appendChild(item);
         });
     }
 
     function renderizarResumo() {
-        const container = document.getElementById('cal-resumo-meses');
-        if (!container) return;
+        const elementoPai = document.getElementById('cal-resumo-meses');
+        if (!elementoPai) return;
 
-        const resumo = AppData.getAniversariosPorMesResumo();
-        container.replaceChildren();
+        const resumo = DadosAplicacao.getAniversariosPorMesResumo();
+        elementoPai.replaceChildren();
         mesesAbreviados.forEach((mes, indice) => {
             const coluna = document.createElement('div');
             const item = document.createElement('div');
             const nome = document.createElement('div');
-            const total = document.createElement('div');
+            const quantidadeTotal = document.createElement('div');
             const ehAtual = indice === mesAtual;
             coluna.className = 'col-md-3 col-4';
             item.className = 'text-center p-2 rounded-3';
@@ -179,30 +179,30 @@ document.addEventListener('DOMContentLoaded', () => {
             if (ehAtual) item.style.border = '1px solid rgba(157, 78, 221, 0.3)';
             nome.style.fontWeight = '600';
             nome.textContent = mes;
-            total.style.cssText = 'font-size: 1.2rem; font-weight: 700; color: var(--accent-purple);';
-            total.textContent = resumo[indice];
-            item.append(nome, total);
+            quantidadeTotal.style.cssText = 'font-size: 1.2rem; font-weight: 700; color: var(--accent-purple);';
+            quantidadeTotal.textContent = resumo[indice];
+            item.append(nome, quantidadeTotal);
             coluna.appendChild(item);
-            container.appendChild(coluna);
+            elementoPai.appendChild(coluna);
         });
     }
 
-    document.addEventListener('app:fragment-loaded', event => {
-        if (event.detail.path.endsWith('Calendario.html')) renderizarCalendario();
+    document.addEventListener('app:fragment-loaded', eventoDisparado => {
+        if (eventoDisparado.detail.path.endsWith('Calendario.html')) renderizarCalendario();
     });
 
-    document.addEventListener('click', event => {
-        const dia = event.target.closest('.calendar-day[data-date]');
+    document.addEventListener('click', eventoDisparado => {
+        const dia = eventoDisparado.target.closest('.calendar-day[data-date]');
         if (dia) {
             mostrarDetalhesDoDia(dia.dataset.date);
-        } else if (event.target.closest('#cal-dia-fechar')) {
+        } else if (eventoDisparado.target.closest('#cal-dia-fechar')) {
             document.getElementById('cal-dia-detalhes').hidden = true;
-        } else if (event.target.closest('#cal-prev')) {
+        } else if (eventoDisparado.target.closest('#cal-prev')) {
             document.getElementById('cal-dia-detalhes').hidden = true;
             mesAtual--;
             if (mesAtual < 0) { mesAtual = 11; anoAtual--; }
             renderizarCalendario();
-        } else if (event.target.closest('#cal-next')) {
+        } else if (eventoDisparado.target.closest('#cal-next')) {
             document.getElementById('cal-dia-detalhes').hidden = true;
             mesAtual++;
             if (mesAtual > 11) { mesAtual = 0; anoAtual++; }
@@ -210,10 +210,10 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    document.addEventListener('keydown', event => {
-        if ((event.key === 'Enter' || event.key === ' ') && event.target.matches('.calendar-day[data-date]')) {
-            event.preventDefault();
-            mostrarDetalhesDoDia(event.target.dataset.date);
+    document.addEventListener('keydown', eventoDisparado => {
+        if ((eventoDisparado.key === 'Enter' || eventoDisparado.key === ' ') && eventoDisparado.target.matches('.calendar-day[data-date]')) {
+            eventoDisparado.preventDefault();
+            mostrarDetalhesDoDia(eventoDisparado.target.dataset.date);
         }
     });
 });

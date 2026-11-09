@@ -1,9 +1,10 @@
 :root {
     --bg-dark-purple: #1a0b2e;
     --bg-light-purple: #3b1c5a;
-    --accent-magenta: #d925ac;
+    --accent-magenta: #c2188b;
     --accent-peach: #f4a261;
-    --accent-purple: #9d4edd;
+    --accent-purple: #7b2cbf;
+    --accent-peach-strong: #ad570f;
     --text-light: #f8f9fa;
     --bg-very-dark: #0f0518;
 
@@ -12,7 +13,15 @@
     --bg-surface: #ffffff;
     --bg-surface-soft: #f1e9f8;
     --text-heading: var(--bg-dark-purple);
-    --text-body: rgba(26, 11, 46, 0.72);
-    --text-muted: rgba(26, 11, 46, 0.5);
-    --border-subtle: rgba(26, 11, 46, 0.1);
+    --text-body: #51485d;
+    --text-muted: #71687d;
+    --border-subtle: rgba(26, 11, 46, 0.12);
+
+    --bs-primary: var(--accent-purple);
+    --bs-primary-rgb: 123, 44, 191;
+    --bs-link-color: var(--accent-purple);
+    --bs-link-hover-color: var(--accent-magenta);
+    --bs-body-color: var(--text-body);
+    --bs-body-bg: var(--bg-page);
+    --bs-border-color: var(--border-subtle);
 }

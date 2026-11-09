@@ -1,0 +1,53 @@
+<div class="fragment-header">
+    <h1>Gerenciar contas</h1>
+    <p>Crie usuários e gerencie suas responsabilidades de acesso.</p>
+</div>
+
+<div id="gestao-contas-acesso-negado" class="alert alert-danger" role="alert" hidden>
+    Apenas o Administrador pode acessar o gerenciamento de contas.
+</div>
+<section class="fragment-card" id="gestao-contas">
+    <h5><i class="bi bi-shield-lock me-2 info-icon"></i>Contas de usuários</h5>
+    <p class="text-muted small">Somente administradores podem criar contas e atribuir papéis. Informe a equipe para limitar o acesso dos gestores.</p>
+    <div id="gestao-contas-erro" class="alert alert-danger py-2" role="alert" hidden></div>
+    <div id="gestao-contas-banco-indisponivel" class="alert alert-warning py-2" role="alert" hidden></div>
+    <div id="gestao-contas-sucesso" class="alert alert-success py-2" role="status" hidden></div>
+    <form id="form-criar-conta" class="row g-3 mb-4">
+        <div class="col-md-6">
+            <label for="nova-conta-nome" class="form-label">Nome</label>
+            <input id="nova-conta-nome" name="nome" type="text" class="form-control" maxlength="200" autocomplete="name" required>
+        </div>
+        <div class="col-md-6">
+            <label for="nova-conta-email" class="form-label">E-mail</label>
+            <input id="nova-conta-email" name="email" type="email" class="form-control" maxlength="50" autocomplete="email" required>
+        </div>
+        <div class="col-md-4">
+            <label for="nova-conta-ator" class="form-label">Responsabilidade</label>
+            <select id="nova-conta-ator" name="ator" class="form-select" required></select>
+        </div>
+        <div class="col-md-4">
+            <label for="nova-conta-departamento" class="form-label">Equipe do gestor (opcional)</label>
+            <input id="nova-conta-departamento" name="departamento" type="text" class="form-control" maxlength="100">
+        </div>
+        <div class="col-12">
+            <p class="text-muted small mb-0">Senha inicial padrão: <strong>12345678</strong>. A pessoa deverá alterá-la no primeiro acesso.</p>
+            <button type="submit" class="btn btn-primary" id="btn-criar-conta">
+                <i class="bi bi-person-plus me-1"></i>Criar conta
+            </button>
+        </div>
+    </form>
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Conta</th>
+                    <th>E-mail</th>
+                    <th>Responsabilidade</th>
+                    <th>Equipe do gestor</th>
+                    <th class="text-end">Ação</th>
+                </tr>
+            </thead>
+            <tbody id="gestao-contas-tbody"></tbody>
+        </table>
+    </div>
+</section>

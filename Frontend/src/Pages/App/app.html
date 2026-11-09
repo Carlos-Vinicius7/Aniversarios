@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sistema de Controle de aniversários</title>
+    <title>Sistema de Controle de Aniversários</title>
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -36,6 +36,7 @@
 
     <!-- Aniversários CSS -->
     <link rel="stylesheet" href="../../CSS/pages/Aniversarios/Aniversarios.css">
+    <link rel="stylesheet" href="../../CSS/pages/Acoes/Acoes.css">
 </head>
 <body>
 
@@ -57,8 +58,8 @@
             <!-- Sidebar Header -->
             <div class="sidebar-header">
                 <a href="#" class="sidebar-logo">
-                    <i class="bi bi-leaf logo-icon"></i>
-                    <span class="logo-text">Gestor de Aniversários</span>
+                    <i class="bi bi-gift-fill logo-icon"></i>
+                    <span class="logo-text">Controle Aniversários</span>
                 </a>
                 <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Recolher menu">
                     <i class="bi bi-chevron-double-left"></i>
@@ -71,31 +72,42 @@
                 <!-- Seção Principal -->
                 <div class="sidebar-section-label">Principal</div>
 
-                <a href="#" class="nav-link" data-fragment="../Fragments/Dashboard.html" data-tooltip="Dashboard">
+                <a href="#" class="nav-link" data-roles="Administrador,RH,Gestor,Colaborador" data-fragment="../Fragments/Dashboard.html" data-tooltip="Dashboard">
                     <i class="bi bi-grid-1x2"></i>
                     <span class="link-text">Dashboard</span>
                 </a>
 
-                <a href="#" class="nav-link" data-fragment="../Fragments/Calendario.html" data-tooltip="Calendário">
+                <a href="#" class="nav-link" data-roles="Administrador,RH,Gestor,Colaborador" data-fragment="../Fragments/Calendario.html" data-tooltip="Calendário">
                     <i class="bi bi-calendar3"></i>
                     <span class="link-text">Calendário</span>
                 </a>
 
-                <!-- Link: Aniversários -->
-                <a href="#" class="nav-link" data-fragment="../Fragments/Aniversarios.html" data-tooltip="Aniversários">
+                <!-- Link: Aniversários & Pessoas -->
+                <a href="#" class="nav-link" data-roles="Administrador,RH,Gestor,Colaborador" data-fragment="../Fragments/Aniversarios.html" data-tooltip="Pessoas & Aniversários">
                     <i class="bi bi-gift"></i>
                     <span class="link-text">Aniversários</span>
                 </a>
 
-                <!-- Seção Pessoal -->
-                <div class="sidebar-section-label">Pessoal</div>
+                <!-- Link: Ações Comemorativas & Histórico -->
+                <a href="#" class="nav-link" data-roles="Administrador,RH,Gestor" data-fragment="../Fragments/Acoes.html" data-tooltip="Ações & Histórico">
+                    <i class="bi bi-stars"></i>
+                    <span class="link-text">Ações & Histórico</span>
+                </a>
 
-                <a href="#" class="nav-link" data-fragment="../Fragments/Notas.html" data-tooltip="Notas">
+                <!-- Seção Pessoal -->
+                <div class="sidebar-section-label">Pessoal & Sistema</div>
+
+                <a href="#" class="nav-link" data-roles="Administrador,RH,Gestor,Colaborador" data-fragment="../Fragments/Notas.html" data-tooltip="Notas">
                     <i class="bi bi-journal-text"></i>
                     <span class="link-text">Notas</span>
                 </a>
 
-                <a href="#" class="nav-link" data-fragment="../Fragments/Perfil.html" data-tooltip="Perfil">
+                <a href="#" class="nav-link" data-roles="Administrador" data-fragment="../Fragments/Contas.html" data-tooltip="Gerenciar contas">
+                    <i class="bi bi-people"></i>
+                    <span class="link-text">Gerenciar contas</span>
+                </a>
+
+                <a href="#" class="nav-link" data-roles="Administrador,RH,Gestor,Colaborador,Cliente" data-fragment="../Fragments/Perfil.html" data-tooltip="Perfil">
                     <i class="bi bi-person-circle"></i>
                     <span class="link-text">Perfil</span>
                 </a>
@@ -116,6 +128,17 @@
              MAIN CONTENT AREA
              ============================================ -->
         <main class="main-content">
+            <!-- Barra Superior de Seleção do Ator Ativo -->
+            <div class="actor-bar d-flex flex-wrap align-items-center gap-3 p-3 mb-4 rounded-4 shadow-sm" style="background: rgba(255, 255, 255, 0.95); border-left: 5px solid var(--accent-purple);">
+                <span class="badge px-3 py-2" style="background-color: var(--accent-purple); font-size: 0.85rem;" id="actor-active-badge">
+                    <i class="bi bi-person-check-fill me-1"></i>Responsabilidade da conta: <strong id="actor-active-name">Carregando...</strong>
+                </span>
+                <div class="d-flex flex-column">
+                    <small class="text-muted" id="actor-active-desc"></small>
+                    <small class="text-muted" id="actor-active-limits"></small>
+                </div>
+            </div>
+
             <div id="content-area">
                 <!-- Os fragmentos serão injetados aqui via JavaScript -->
             </div>
@@ -125,8 +148,8 @@
 
     <!-- Bootstrap 5 JS -->
     <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js" integrity="sha384-I7E8VVD/ismYTF4hNIPjVp/Zjvgyol6VFvRkX/vR+Vc4jQkC+hVqc2pM8ODewa9r" crossorigin="anonymous"></script>
-    
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.min.js" integrity="sha384-G/EV+4j2dNv+tEPo3++6LCgdCROaejBqfUeNjuKAiuXbjrxilcCdDz6ZAVfHWe1Y" crossorigin="anonymous"></script>
+
     <!-- AppData (módulo central de dados) -->
     <script src="../../JavaScript/AppData.js"></script>
 
@@ -134,6 +157,7 @@
     <script src="../../JavaScript/pages/Aniversarios/Aniversarios.js"></script>
     <script src="../../JavaScript/pages/Calendario/Calendario.js"></script>
     <script src="../../JavaScript/pages/Dashboard/Dashboard.js"></script>
+    <script src="../../JavaScript/pages/Acoes/Acoes.js"></script>
     <script src="../../JavaScript/pages/Notas/Notas.js"></script>
     <script src="../../JavaScript/pages/Perfil/Perfil.js"></script>
 

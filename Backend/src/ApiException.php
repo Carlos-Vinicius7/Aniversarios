@@ -5,8 +5,8 @@ use RuntimeException;
 
 class ApiException extends RuntimeException
 {
-    public function __construct(string $message, public int $statusCode)
+    public function __construct(string $mensagemErro, public int $codigoStatus)
     {
-        parent::__construct($message);
+        parent::__construct($mensagemErro);
     }
 }

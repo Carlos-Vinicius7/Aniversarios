@@ -1,0 +1,201 @@
+<!-- Fragment: Ações Comemorativas & Histórico (Casos de Uso 8 e 10) -->
+<div class="fragment-header acoes-header d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4">
+    <div>
+        <h1>Ações Comemorativas & Histórico</h1>
+        <p class="acoes-subtitulo mb-0">Planeje celebrações, acompanhe responsáveis e consulte o histórico em um só lugar.</p>
+    </div>
+    <div class="mt-3 mt-md-0">
+        <button class="btn btn-primary aniversarios-btn-new" id="btn-nova-acao-comemorativa" data-bs-toggle="modal" data-bs-target="#modal-nova-acao-comemorativa">
+            <i class="bi bi-plus-lg me-1"></i> Planejar Nova Ação
+        </button>
+    </div>
+</div>
+
+<!-- Stat Cards de Ações -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3 col-6">
+        <div class="acoes-estatistica p-3">
+            <div class="stat-value" id="stat-total-acoes">0</div>
+            <div class="stat-label">Total de Ações</div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="acoes-estatistica p-3">
+            <div class="stat-value text-primary" id="stat-acoes-planejadas">0</div>
+            <div class="stat-label">Planejadas</div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="acoes-estatistica p-3">
+            <div class="stat-value text-warning" id="stat-acoes-andamento">0</div>
+            <div class="stat-label">Em Preparação</div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="acoes-estatistica p-3">
+            <div class="stat-value text-success" id="stat-acoes-concluidas">0</div>
+            <div class="stat-label">Concluídas</div>
+        </div>
+    </div>
+</div>
+
+<!-- Abas: Planejamento vs Histórico -->
+<ul class="nav nav-tabs mb-4" id="acoes-tab" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active fw-semibold" id="tab-planejadas-btn" data-bs-toggle="tab" data-bs-target="#tab-planejadas" type="button" role="tab">
+            <i class="bi bi-gift-fill me-2"></i>Ações Planejadas
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link fw-semibold" id="tab-historico-btn" data-bs-toggle="tab" data-bs-target="#tab-historico" type="button" role="tab">
+            <i class="bi bi-clock-history me-2"></i>Histórico Geral de Celebrações
+        </button>
+    </li>
+</ul>
+
+<div class="tab-content" id="acoes-tab-content">
+    <!-- ABA 1: Ações Comemorativas Planejadas (Caso de Uso 8) -->
+    <div class="tab-pane fade show active" id="tab-planejadas" role="tabpanel">
+        <div class="fragment-card">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
+                <h5 class="mb-0"><i class="bi bi-list-task me-2"></i>Ações Comemorativas em Andamento e Planejadas</h5>
+                <select id="filtro-status-acoes" class="form-select form-select-sm acoes-filtros" style="width: auto;">
+                    <option value="">Todos os Status</option>
+                    <option value="Planejada">Planejada</option>
+                    <option value="Em Andamento">Em Andamento</option>
+                    <option value="Concluída">Concluída</option>
+                </select>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 acoes-tabela" id="tabela-acoes-comemorativas">
+                    <thead>
+                        <tr>
+                            <th>Aniversariante</th>
+                            <th>Tipo de Ação</th>
+                            <th>Descrição / Detalhes</th>
+                            <th>Data Planejada</th>
+                            <th>Responsável</th>
+                            <th>Orçamento</th>
+                            <th>Status</th>
+                            <th class="text-end">Atualizar Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="acoes-tbody">
+                        <!-- Preenchido via JS -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="acoes-vazio" class="text-center text-muted py-5" style="display: none;">
+                <i class="bi bi-gift" style="font-size: 2.5rem; display: block; margin-bottom: 10px;"></i>
+                Nenhuma ação comemorativa planejada ainda.<br>
+                <small>Clique em "Planejar Nova Ação" para adicionar brindes, cartões ou eventos.</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- ABA 2: Histórico de Ações Comemorativas (Caso de Uso 10) -->
+    <div class="tab-pane fade" id="tab-historico" role="tabpanel">
+        <div class="fragment-card">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3 gap-2">
+                <h5 class="mb-0"><i class="bi bi-journal-bookmark me-2"></i>Histórico Completo de Ações & Notificações</h5>
+                <div class="d-flex gap-2">
+                    <select id="filtro-hist-tipo" class="form-select form-select-sm" style="width: auto;">
+                        <option value="">Todos os Tipos de Registro</option>
+                        <option value="1">Alertas Configurados</option>
+                        <option value="2">Notificações aos Responsáveis</option>
+                        <option value="3">Mensagens Enviadas</option>
+                        <option value="4">Ações Comemorativas</option>
+                    </select>
+                    <button class="btn btn-outline-secondary btn-sm" id="btn-recarregar-historico" title="Recarregar histórico">
+                        <i class="bi bi-arrow-clockwise"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 acoes-tabela" id="tabela-historico">
+                    <thead>
+                        <tr>
+                            <th>Data & Hora</th>
+                            <th>Tipo</th>
+                            <th>Pessoa / Destinatário</th>
+                            <th>Descrição do Registro</th>
+                            <th>Observações / Canais</th>
+                            <th>Ator / Responsável</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historico-tbody">
+                        <!-- Preenchido via JS -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="historico-vazio" class="text-center text-muted py-5" style="display: none;">
+                <i class="bi bi-clock-history" style="font-size: 2.5rem; display: block; margin-bottom: 10px;"></i>
+                Nenhum registro no histórico com os filtros selecionados.
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Criar Ação Comemorativa -->
+<div class="modal fade" id="modal-nova-acao-comemorativa" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header text-white">
+                <h5 class="modal-title"><i class="bi bi-stars me-2"></i>Planejar Ação Comemorativa</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <form id="form-criar-acao-direta">
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label for="acao-nova-pessoa-id" class="form-label small fw-semibold text-muted">Selecionar Aniversariante *</label>
+                        <select id="acao-nova-pessoa-id" class="form-select form-select-sm" required>
+                            <option value="">Escolha a pessoa...</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="acao-novo-tipo" class="form-label small fw-semibold text-muted">Tipo de Ação Comemorativa *</label>
+                        <select id="acao-novo-tipo" class="form-select form-select-sm" required>
+                            <option value="Brinde / Presente">🎁 Brinde / Presente Corporativo</option>
+                            <option value="Cartão Comemorativo">💌 Cartão Comemorativo da Equipe</option>
+                            <option value="Bolo / Evento Interno" selected>🎂 Bolo / Comemoração Interna</option>
+                            <option value="Almoço / Happy Hour">🍻 Almoço / Happy Hour</option>
+                            <option value="Outra Ação">✨ Outra Ação</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="acao-nova-descricao" class="form-label small fw-semibold text-muted">Descrição da Ação *</label>
+                        <textarea id="acao-nova-descricao" class="form-control form-control-sm" rows="3" placeholder="Descreva os detalhes da comemoração..." required></textarea>
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label for="acao-novo-responsavel" class="form-label small fw-semibold text-muted">Responsável pela ação</label>
+                            <input type="text" id="acao-novo-responsavel" class="form-control form-control-sm" maxlength="100" required>
+                        </div>
+                        <div class="col-6">
+                            <label for="acao-nova-data" class="form-label small fw-semibold text-muted">Data Planejada</label>
+                            <input type="date" id="acao-nova-data" class="form-control form-control-sm" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="acao-novo-orcamento" class="form-label small fw-semibold text-muted">Orçamento Estimado (R$)</label>
+                        <input type="number" step="0.01" min="0" id="acao-novo-orcamento" class="form-control form-control-sm" value="0.00">
+                    </div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary btn-sm" id="btn-confirmar-criar-acao">
+                        <i class="bi bi-check-lg me-1"></i> Confirmar Planejamento
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

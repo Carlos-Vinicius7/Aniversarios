@@ -1,0 +1,75 @@
+.acoes-header {
+    gap: 1rem;
+}
+
+.acoes-subtitulo {
+    max-width: 720px;
+    color: var(--text-muted);
+}
+
+.acoes-estatistica {
+    height: 100%;
+    min-height: 100px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    background: var(--bg-surface);
+    box-shadow: 0 6px 20px rgba(26, 11, 46, 0.04);
+}
+
+.acoes-estatistica .stat-value {
+    font-size: 1.8rem;
+}
+
+.acoes-estatistica .stat-label {
+    color: var(--text-muted);
+}
+
+#acoes-tab {
+    border-bottom-color: var(--border-subtle);
+}
+
+#acoes-tab .nav-link {
+    color: var(--text-muted);
+}
+
+#acoes-tab .nav-link.active {
+    color: var(--bg-light-purple);
+    border-color: var(--border-subtle) var(--border-subtle) var(--bg-surface);
+}
+
+.acoes-tabela {
+    min-width: 900px;
+}
+
+.acoes-tabela th {
+    color: var(--text-muted);
+    font-size: 0.76rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.acoes-tabela td {
+    vertical-align: middle;
+}
+
+.acoes-filtros {
+    max-width: 100%;
+}
+
+#modal-nova-acao-comemorativa .modal-header {
+    background: linear-gradient(135deg, var(--accent-magenta), var(--accent-purple));
+}
+
+@media (max-width: 575.98px) {
+    #acoes-tab .nav-link {
+        padding: 0.6rem 0.75rem;
+        font-size: 0.85rem;
+    }
+
+    .acoes-filtros,
+    .acoes-filtros select {
+        width: 100% !important;
+    }
+}

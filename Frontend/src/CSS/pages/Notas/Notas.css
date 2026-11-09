@@ -50,7 +50,7 @@
 }
 .nota-card-item.active {
     border-color: var(--accent-magenta);
-    background-color: rgba(157, 78, 221, 0.12);
+    background-color: rgba(123, 44, 191, 0.12);
 }
 
 .notas-main {

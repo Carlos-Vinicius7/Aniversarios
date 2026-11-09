@@ -5,6 +5,27 @@
     color: var(--accent-purple);
 }
 
+.stat-card .stat-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 8px;
+    background: transparent;
+}
+
+.stat-card .stat-icon.stat-icon-primary,
+.stat-card .stat-icon.stat-icon-purple {
+    color: var(--accent-purple);
+}
+
+.stat-card .stat-icon.stat-icon-magenta {
+    color: var(--accent-magenta);
+}
+
+.stat-card .stat-icon.stat-icon-peach {
+    color: var(--accent-peach-strong);
+}
+
 .dashboard-table-header {
     color: var(--text-heading);
 }
@@ -18,7 +39,7 @@
 }
 
 .dashboard-badge-20 {
-    background-color: #c9a8f0;
+    background-color: var(--bg-surface-soft);
     color: var(--text-heading);
 }
 

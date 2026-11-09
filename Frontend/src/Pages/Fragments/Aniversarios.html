@@ -1,58 +1,228 @@
-<!-- Fragment: Aniversários -->
-<div class="fragment-header">
-    <h1>Aniversários</h1>
-    <p>Lista de todos os aniversários cadastrados no sistema</p>
+<!-- Fragment: Aniversários & Contatos -->
+<div class="fragment-header d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4">
+    <div>
+        <h1>Pessoas & Aniversários</h1>
+        <p class="mb-0">Cadastre colaboradores, clientes e contatos externos, defina preferências e acompanhe comemorações</p>
+    </div>
+    <div class="mt-3 mt-md-0 d-flex gap-2">
+        <button class="btn btn-outline-primary btn-sm" id="btn-exportar-ics" title="Exportar para Google Agenda / Outlook / Apple">
+            <i class="bi bi-calendar-check me-1"></i> Exportar Agenda (.ics)
+        </button>
+        <button class="btn btn-primary aniversarios-btn-new" id="btn-toggle-form-aniversario" data-bs-toggle="modal" data-bs-target="#modal-aniversario">
+            <i class="bi bi-plus-lg me-1"></i> Cadastrar Pessoa
+        </button>
+    </div>
 </div>
 
-<!-- Modal de Cadastro / Edição de Aniversário -->
+<!-- ============================================
+     BARRA DE BUSCA E FILTROS AVANÇADOS (Caso de Uso 9)
+     ============================================ -->
+<div class="fragment-card mb-4 p-3">
+    <div class="row g-2 align-items-center">
+        <div class="col-lg-3 col-md-6">
+            <div class="input-group input-group-sm">
+                <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+                <input type="text" id="filtro-termo" class="form-control border-start-0" placeholder="Buscar por nome ou e-mail...">
+            </div>
+        </div>
+        <div class="col-lg-2 col-md-3 col-6">
+            <select id="filtro-equipe" class="form-select form-select-sm">
+                <option value="">Todas as Equipes</option>
+            </select>
+        </div>
+        <div class="col-lg-2 col-md-3 col-6">
+            <select id="filtro-tipo" class="form-select form-select-sm">
+                <option value="">Todos os Tipos</option>
+                <option value="Colaborador">Colaborador</option>
+                <option value="Cliente">Cliente</option>
+                <option value="Contato Externo">Contato Externo</option>
+                <option value="Família">Família</option>
+                <option value="Amigos">Amigos</option>
+                <option value="Trabalho">Trabalho</option>
+                <option value="Outros">Outros</option>
+            </select>
+        </div>
+        <div class="col-lg-2 col-md-4 col-6">
+            <select id="filtro-mes" class="form-select form-select-sm">
+                <option value="">Todos os Meses</option>
+                <option value="1">01 - Janeiro</option>
+                <option value="2">02 - Fevereiro</option>
+                <option value="3">03 - Março</option>
+                <option value="4">04 - Abril</option>
+                <option value="5">05 - Maio</option>
+                <option value="6">06 - Junho</option>
+                <option value="7">07 - Julho</option>
+                <option value="8">08 - Agosto</option>
+                <option value="9">09 - Setembro</option>
+                <option value="10">10 - Outubro</option>
+                <option value="11">11 - Novembro</option>
+                <option value="12">12 - Dezembro</option>
+            </select>
+        </div>
+        <div class="col-lg-3 col-md-8 col-6 d-flex gap-2 justify-content-end">
+            <button type="button" class="btn btn-outline-secondary btn-sm" id="btn-limpar-filtros">
+                <i class="bi bi-arrow-counterclockwise me-1"></i>Limpar
+            </button>
+            <span class="badge bg-light text-dark border align-self-center px-2 py-1" id="contagem-filtrados">
+                0 pessoas
+            </span>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================
+     TABELA DE ANIVERSARIANTES E CONTATOS
+     ============================================ -->
+<div class="fragment-card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0" id="tabela-aniversarios">
+            <thead>
+                <tr>
+                    <th class="aniversarios-table-header">Nome & Cargo</th>
+                    <th class="aniversarios-table-header">Nascimento / Idade</th>
+                    <th class="aniversarios-table-header">Equipe & Tipo</th>
+                    <th class="aniversarios-table-header">Preferências & Consentimento</th>
+                    <th class="aniversarios-table-header text-end">Ações</th>
+                </tr>
+            </thead>
+            <tbody id="aniversarios-tbody">
+                <!-- Preenchido dinamicamente via JS -->
+            </tbody>
+        </table>
+    </div>
+
+    <div id="aniversarios-vazio" class="text-center text-muted py-5" style="display: none;">
+        <i class="bi bi-gift" style="font-size: 2.5rem; display: block; margin-bottom: 10px;"></i>
+        Nenhuma pessoa encontrada com os filtros selecionados.<br>
+        <small>Clique em "Cadastrar Pessoa" ou limpe os filtros.</small>
+    </div>
+</div>
+
+<!-- ============================================
+     MODAL DE CADASTRO / EDIÇÃO DE PESSOA (Casos de Uso 1, 2, 3)
+     ============================================ -->
 <div class="modal fade" id="modal-aniversario" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-dialog modal-dialog-centered aniv-modal-dialog">
         <div class="modal-content aniv-modal-content">
             <button type="button" class="btn-close aniv-modal-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
 
             <div class="aniv-modal-side">
                 <div class="aniv-modal-avatar" id="aniv-modal-avatar">?</div>
-                <h5 class="aniv-modal-side-title" id="aniv-form-title">Novo Aniversário</h5>
-                <p class="aniv-modal-side-text">Preencha os dados para acompanhar essa pessoa no calendário e no dashboard.</p>
+                <h5 class="aniv-modal-side-title" id="aniv-form-title">Cadastrar Pessoa</h5>
+                <p class="aniv-modal-side-text">Cadastre colaboradores, clientes e contatos externos com dados completos e preferências de comemoração.</p>
+                <div class="badge bg-light text-dark mt-2" id="aniv-tipo-badge">Colaborador</div>
             </div>
 
             <div class="aniv-modal-fields">
                 <form id="form-novo-aniversario">
                     <input type="hidden" id="aniv-id">
 
-                    <div class="mb-3">
-                        <label for="aniv-nome" class="aniv-modal-label">Nome</label>
-                        <input type="text" id="aniv-nome" class="form-control aniv-modal-input" placeholder="Nome completo" required>
-                    </div>
+                    <h6 class="aniv-section-title">1. Dados da pessoa / contato</h6>
 
-                    <div class="mb-3">
-                        <label for="aniv-data" class="aniv-modal-label">Data de Nascimento</label>
-                        <input type="date" id="aniv-data" class="form-control aniv-modal-input" required>
-                    </div>
-
-                    <div class="mb-4">
-                        <label class="aniv-modal-label d-block">Grupo/Categoria</label>
-                        <div class="aniv-modal-grupos" id="aniv-modal-grupos">
-                            <input type="radio" name="aniv-grupo-radio" id="grupo-familia" value="Família" class="aniv-grupo-input" checked>
-                            <label for="grupo-familia" class="aniv-grupo-pill">👪 Família</label>
-
-                            <input type="radio" name="aniv-grupo-radio" id="grupo-amigos" value="Amigos" class="aniv-grupo-input">
-                            <label for="grupo-amigos" class="aniv-grupo-pill">🤝 Amigos</label>
-
-                            <input type="radio" name="aniv-grupo-radio" id="grupo-trabalho" value="Trabalho" class="aniv-grupo-input">
-                            <label for="grupo-trabalho" class="aniv-grupo-pill">💼 Trabalho</label>
-
-                            <input type="radio" name="aniv-grupo-radio" id="grupo-outros" value="Outros" class="aniv-grupo-input">
-                            <label for="grupo-outros" class="aniv-grupo-pill">✨ Outros</label>
+                    <div class="row g-2 mb-3">
+                        <div class="col-md-7">
+                            <label for="aniv-nome" class="aniv-modal-label">Nome Completo *</label>
+                            <input type="text" id="aniv-nome" class="form-control aniv-modal-input form-control-sm" placeholder="Nome completo" required>
+                        </div>
+                        <div class="col-md-5">
+                            <label for="aniv-data" class="aniv-modal-label">Data de Nascimento *</label>
+                            <input type="date" id="aniv-data" class="form-control aniv-modal-input form-control-sm" required>
                         </div>
                     </div>
 
-                    <div class="d-flex justify-content-end gap-2">
-                        <button type="button" class="btn btn-outline-secondary" id="btn-cancelar-edicao-aniversario" data-bs-dismiss="modal">
+                    <div class="row g-2 mb-3">
+                        <div class="col-md-6">
+                            <label for="aniv-email" class="aniv-modal-label">E-mail</label>
+                            <input type="email" id="aniv-email" class="form-control aniv-modal-input form-control-sm" placeholder="email@empresa.com">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="aniv-telefone" class="aniv-modal-label">Telefone / WhatsApp</label>
+                            <input type="tel" id="aniv-telefone" class="form-control aniv-modal-input form-control-sm" placeholder="(11) 90000-0000">
+                        </div>
+                    </div>
+
+                    <h6 class="aniv-section-title">2. Vínculo e equipe</h6>
+
+                    <div class="mb-3">
+                        <label class="aniv-modal-label d-block">Tipo / Classificação *</label>
+                        <div class="aniv-modal-grupos" id="aniv-modal-grupos">
+                            <input type="radio" name="aniv-grupo-radio" id="grupo-colaborador" value="Colaborador" data-tipo-id="1" class="aniv-grupo-input" checked>
+                            <label for="grupo-colaborador" class="aniv-grupo-pill">💼 Colaborador</label>
+
+                            <input type="radio" name="aniv-grupo-radio" id="grupo-cliente" value="Cliente" data-tipo-id="2" class="aniv-grupo-input">
+                            <label for="grupo-cliente" class="aniv-grupo-pill">⭐ Cliente</label>
+
+                            <input type="radio" name="aniv-grupo-radio" id="grupo-externo" value="Contato Externo" data-tipo-id="3" class="aniv-grupo-input">
+                            <label for="grupo-externo" class="aniv-grupo-pill">🌐 Contato Externo</label>
+
+                            <input type="radio" name="aniv-grupo-radio" id="grupo-familia" value="Família" data-tipo-id="4" class="aniv-grupo-input">
+                            <label for="grupo-familia" class="aniv-grupo-pill">👪 Família</label>
+
+                            <input type="radio" name="aniv-grupo-radio" id="grupo-amigos" value="Amigos" data-tipo-id="5" class="aniv-grupo-input">
+                            <label for="grupo-amigos" class="aniv-grupo-pill">🤝 Amigos</label>
+                        </div>
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-md-6">
+                            <label for="aniv-departamento" class="aniv-modal-label">Equipe / Depto</label>
+                            <input type="text" id="aniv-departamento" class="form-control aniv-modal-input form-control-sm" placeholder="ex: TI, RH, Vendas">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="aniv-cargo" class="aniv-modal-label">Cargo / Função</label>
+                            <input type="text" id="aniv-cargo" class="form-control aniv-modal-input form-control-sm" placeholder="ex: Desenvolvedor, Gerente">
+                        </div>
+                        <div class="col-12">
+                            <label for="aniv-gestor" class="aniv-modal-label">Gestor(a) Responsável</label>
+                            <input type="text" id="aniv-gestor" class="form-control aniv-modal-input form-control-sm" placeholder="Nome do gestor">
+                        </div>
+                    </div>
+
+                    <h6 class="aniv-section-title">3. Preferências de celebração e consentimento (LGPD)</h6>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-md-6">
+                            <div class="form-check form-switch mt-2">
+                                <input class="form-check-input" type="checkbox" id="aniv-consentimento" checked>
+                                <label class="form-check-label small fw-semibold" for="aniv-consentimento">Consentimento: Autoriza Celebração</label>
+                            </div>
+                            <small class="text-muted d-block" style="font-size: 0.75rem;">Se desmarcado, a pessoa não deseja celebrações públicas.</small>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="aniv-canal" class="aniv-modal-label">Canal Preferido</label>
+                            <select id="aniv-canal" class="form-select form-select-sm">
+                                <option value="WhatsApp" selected>WhatsApp</option>
+                                <option value="E-mail">E-mail</option>
+                                <option value="Presencial">Presencial na Empresa</option>
+                                <option value="Sem celebração">Sem celebração</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-md-6">
+                            <label for="aniv-antecedencia" class="aniv-modal-label">Antecedência do Lembrete</label>
+                            <select id="aniv-antecedencia" class="form-select form-select-sm">
+                                <option value="0">No dia do aniversário</option>
+                                <option value="1">1 dia antes</option>
+                                <option value="3" selected>3 dias antes</option>
+                                <option value="5">5 dias antes</option>
+                                <option value="7">7 dias antes</option>
+                                <option value="15">15 dias antes</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="aniv-observacoes" class="aniv-modal-label">Observações Comemorativas</label>
+                            <input type="text" id="aniv-observacoes" class="form-control aniv-modal-input form-control-sm" placeholder="ex: Bolo favorito, restrições">
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 mt-4 pt-2 border-top">
+                        <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">
                             Cancelar
                         </button>
-                        <button type="submit" class="btn aniversarios-btn-new" id="btn-salvar-aniversario">
-                            <i class="bi bi-check-lg me-1"></i> Salvar
+                        <button type="submit" class="btn btn-primary btn-sm px-4 aniversarios-btn-new" id="btn-salvar-aniversario">
+                            <i class="bi bi-check-lg me-1"></i> Salvar Cadastro
                         </button>
                     </div>
                 </form>
@@ -61,36 +231,236 @@
     </div>
 </div>
 
-<!-- Lista -->
-<div class="fragment-card">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h5 class="mb-0"><i class="bi bi-gift me-2 aniversarios-icon-title"></i>Todos os Aniversários</h5>
-        <button class="btn btn-primary aniversarios-btn-new" id="btn-toggle-form-aniversario" data-bs-toggle="modal" data-bs-target="#modal-aniversario">
-            <i class="bi bi-plus-lg me-1"></i> Novo
-        </button>
-    </div>
-
-    <div class="table-responsive">
-        <table class="table table-hover mb-0" id="tabela-aniversarios">
-            <thead>
-                <tr>
-                    <th class="aniversarios-table-header">Nome</th>
-                    <th class="aniversarios-table-header">Data de Nascimento</th>
-                    <th class="aniversarios-table-header">Idade Atual</th>
-                    <th class="aniversarios-table-header">Grupo/Categoria</th>
-                    <th class="aniversarios-table-header text-end">Ações</th>
-                </tr>
-            </thead>
-            <tbody id="aniversarios-tbody">
-                <!-- Preenchido via JS -->
-            </tbody>
-        </table>
-    </div>
-
-    <div id="aniversarios-vazio" class="text-center text-muted py-5" style="display: none;">
-        <i class="bi bi-gift" style="font-size: 2.5rem; display: block; margin-bottom: 10px;"></i>
-        Nenhum aniversário cadastrado ainda.<br>
-        <small>Clique em "Novo" para adicionar o primeiro.</small>
+<div class="modal fade" id="modal-preferencias-proprias" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-heart me-2"></i>Minhas preferências de celebração</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <form id="form-preferencias-proprias">
+                <div class="modal-body">
+                    <input type="hidden" id="pref-pessoa-id">
+                    <p class="small text-muted">Estas opções alteram somente as preferências vinculadas ao seu e-mail.</p>
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" type="checkbox" id="pref-consentimento">
+                        <label class="form-check-label" for="pref-consentimento">Autorizo a celebração</label>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="pref-canal">Canal preferido</label>
+                        <select class="form-select" id="pref-canal">
+                            <option>WhatsApp</option>
+                            <option>E-mail</option>
+                            <option>Presencial</option>
+                            <option>Sem celebração</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="pref-dias">Antecedência do lembrete</label>
+                        <select class="form-select" id="pref-dias">
+                            <option value="0">No dia</option>
+                            <option value="1">1 dia antes</option>
+                            <option value="3">3 dias antes</option>
+                            <option value="7">7 dias antes</option>
+                            <option value="14">14 dias antes</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label" for="pref-observacoes">Observações</label>
+                        <textarea class="form-control" id="pref-observacoes" rows="2" maxlength="500"></textarea>
+                    </div>
+                    <p class="text-danger small mt-3 mb-0" id="pref-erro" role="alert" hidden></p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary" id="pref-salvar">Salvar preferências</button>
+                </div>
+            </form>
+        </div>
     </div>
 </div>
 
+<!-- ============================================
+     MODAL DE ENVIAR MENSAGEM (Caso de Uso 7)
+     ============================================ -->
+<div class="modal fade" id="modal-enviar-mensagem" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header text-white aniv-modal-header-message">
+                <h5 class="modal-title" id="msg-modal-title"><i class="bi bi-chat-heart me-2"></i>Enviar Mensagem</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body p-4">
+                <input type="hidden" id="msg-pessoa-id">
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold text-muted">Destinatário</label>
+                    <div class="fw-bold" id="msg-destinatario-nome">—</div>
+                    <div class="small text-muted" id="msg-destinatario-info">—</div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="msg-texto" class="form-label small fw-semibold text-muted">Mensagem Comemorativa</label>
+                    <textarea id="msg-texto" class="form-control" rows="5" placeholder="Escreva a mensagem..."></textarea>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="small text-muted">Disparar via:</span>
+                    <div class="btn-group btn-group-sm">
+                        <a href="#" target="_blank" class="btn btn-success" id="btn-abrir-whatsapp">
+                            <i class="bi bi-whatsapp me-1"></i> WhatsApp
+                        </a>
+                        <a href="#" class="btn btn-primary" id="btn-abrir-email">
+                            <i class="bi bi-envelope me-1"></i> E-mail
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer bg-light">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Fechar</button>
+                <button type="button" class="btn btn-primary btn-sm" id="btn-registrar-envio-msg">
+                    <i class="bi bi-check-circle me-1"></i> Confirmar e Gravar no Histórico
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================
+     MODAL DE PLANEJAR AÇÃO COMEMORATIVA (Caso de Uso 8)
+     ============================================ -->
+<div class="modal fade" id="modal-planejar-acao" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header text-white aniv-modal-header-action">
+                <h5 class="modal-title"><i class="bi bi-gift-fill me-2"></i>Planejar Ação Comemorativa</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <form id="form-planejar-acao">
+                <div class="modal-body p-4">
+                    <input type="hidden" id="acao-pessoa-id">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-muted">Aniversariante</label>
+                        <div class="fw-bold" id="acao-aniversariante-nome">—</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="acao-tipo" class="form-label small fw-semibold text-muted">Tipo de Ação</label>
+                        <select id="acao-tipo" class="form-select form-select-sm" required>
+                            <option value="Brinde / Presente">🎁 Brinde / Presente Corporativo</option>
+                            <option value="Cartão Comemorativo">💌 Cartão Comemorativo da Equipe</option>
+                            <option value="Bolo / Evento Interno">🎂 Bolo / Café Comemorativo na Empresa</option>
+                            <option value="Almoço / Happy Hour">🍻 Almoço / Happy Hour de Comemoração</option>
+                            <option value="Outra Ação">✨ Outra Ação Personalizada</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="acao-descricao" class="form-label small fw-semibold text-muted">Descrição da Ação</label>
+                        <textarea id="acao-descricao" class="form-control form-control-sm" rows="3" placeholder="Detalhes do que será feito..." required></textarea>
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label for="acao-responsavel" class="form-label small fw-semibold text-muted">Responsável</label>
+                            <input type="text" id="acao-responsavel" class="form-control form-control-sm" placeholder="ex: RH, Gestor" value="RH" required>
+                        </div>
+                        <div class="col-6">
+                            <label for="acao-data" class="form-label small fw-semibold text-muted">Data Planejada</label>
+                            <input type="date" id="acao-data" class="form-control form-control-sm" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="acao-orcamento" class="form-label small fw-semibold text-muted">Orçamento Estimado (R$)</label>
+                        <input type="number" step="0.01" min="0" id="acao-orcamento" class="form-control form-control-sm" placeholder="0.00" value="0.00">
+                    </div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary btn-sm" id="btn-salvar-acao">
+                        <i class="bi bi-check-lg me-1"></i> Salvar Planejamento
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================
+     MODAL DE CONFIGURAR ALERTA (Caso de Uso 4)
+     ============================================ -->
+<div class="modal fade" id="modal-configurar-alerta" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-dark text-white">
+                <h5 class="modal-title"><i class="bi bi-bell-fill me-2 text-warning"></i>Configurar Alertas</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <form id="form-configurar-alerta">
+                <div class="modal-body p-4">
+                    <input type="hidden" id="alerta-pessoa-id">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-muted">Pessoa / Contato</label>
+                        <div class="fw-bold" id="alerta-pessoa-nome">—</div>
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label for="alerta-dias" class="form-label small fw-semibold text-muted">Antecedência</label>
+                            <select id="alerta-dias" class="form-select form-select-sm">
+                                <option value="0">No dia do aniversário</option>
+                                <option value="1">1 dia antes</option>
+                                <option value="3" selected>3 dias antes</option>
+                                <option value="5">5 dias antes</option>
+                                <option value="7">7 dias antes</option>
+                                <option value="15">15 dias antes</option>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label for="alerta-horario" class="form-label small fw-semibold text-muted">Horário do Disparo</label>
+                            <input type="time" id="alerta-horario" class="form-control form-control-sm" value="09:00">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-muted">Responsáveis a Notificar (Caso de Uso 6)</label>
+                        <div class="d-flex flex-wrap gap-2">
+                            <div class="form-check">
+                                <input class="form-check-input check-resp" type="checkbox" value="RH" id="resp-rh" checked>
+                                <label class="form-check-label small" for="resp-rh">Recursos Humanos</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input check-resp" type="checkbox" value="Gestor" id="resp-gestor" checked>
+                                <label class="form-check-label small" for="resp-gestor">Gestor da Equipe</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input check-resp" type="checkbox" value="Toda a Equipe" id="resp-equipe">
+                                <label class="form-check-label small" for="resp-equipe">Toda a Equipe</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-muted">Canais de Notificação</label>
+                        <div class="d-flex flex-wrap gap-2">
+                            <div class="form-check">
+                                <input class="form-check-input check-canal" type="checkbox" value="E-mail" id="canal-email" checked>
+                                <label class="form-check-label small" for="canal-email">E-mail</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input check-canal" type="checkbox" value="WhatsApp" id="canal-whatsapp" checked>
+                                <label class="form-check-label small" for="canal-whatsapp">WhatsApp</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-dark btn-sm">
+                        <i class="bi bi-save me-1"></i> Salvar Configuração de Alerta
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

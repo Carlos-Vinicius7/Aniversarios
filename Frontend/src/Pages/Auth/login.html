@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -40,29 +40,26 @@
                         <button class="botao-enviar" type="submit">Entrar</button>
                     </form>
                     <p class="texto-auxiliar" id="login-error" role="alert" hidden></p>
-                    <p class="texto-auxiliar">Ainda não tem uma conta? <a href="#cadastro" id="link-to-cadastro">Cadastre-se</a></p>
                 </div>
-
-                <div id="cadastro-container" style="display: none;">
-                    <h2>Crie sua conta</h2>
-                    <p class="texto-auxiliar">Organize as datas especiais em um só lugar.</p>
-                    <form class="formulario-cadastro">
-                        <label class="grupo-campo">
-                            <i class="bi bi-person"></i>
-                            <input type="text" name="nome" placeholder="Seu nome" autocomplete="name" required>
-                        </label>
-                        <label class="grupo-campo">
-                            <i class="bi bi-envelope"></i>
-                            <input type="email" name="email" placeholder="Seu e-mail" autocomplete="email" maxlength="50" required>
-                        </label>
+                <div id="alterar-senha-container" hidden>
+                    <h2>Defina sua nova senha</h2>
+                    <p class="texto-auxiliar">Sua senha inicial é 12345678. Por segurança, escolha uma nova senha para continuar.</p>
+                    <form class="formulario-alterar-senha">
                         <label class="grupo-campo">
                             <i class="bi bi-lock"></i>
-                            <input type="password" name="senha" placeholder="Crie uma senha" autocomplete="new-password" minlength="8" required>
+                            <input type="password" name="senhaAtual" placeholder="Senha atual (12345678)" autocomplete="current-password" required>
                         </label>
-                        <button class="botao-enviar" type="submit">Criar conta</button>
+                        <label class="grupo-campo">
+                            <i class="bi bi-key"></i>
+                            <input type="password" name="novaSenha" placeholder="Nova senha (mínimo 8 caracteres)" minlength="8" autocomplete="new-password" required>
+                        </label>
+                        <label class="grupo-campo">
+                            <i class="bi bi-key-fill"></i>
+                            <input type="password" name="confirmacao" placeholder="Confirme a nova senha" minlength="8" autocomplete="new-password" required>
+                        </label>
+                        <button class="botao-enviar" type="submit">Salvar nova senha</button>
                     </form>
-                    <p class="texto-auxiliar" id="cadastro-error" role="alert" hidden></p>
-                    <p class="texto-auxiliar">Já tem uma conta? <a href="#entrar" id="link-to-login">Entrar</a></p>
+                    <p class="texto-auxiliar" id="alterar-senha-error" role="alert" hidden></p>
                 </div>
             </div>
         </section>

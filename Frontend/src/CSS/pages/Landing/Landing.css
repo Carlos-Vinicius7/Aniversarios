@@ -278,7 +278,7 @@ body {
 
 .etiqueta-magenta { background: var(--accent-magenta); color: var(--text-light); }
 .etiqueta-roxa { background: var(--accent-purple); color: var(--text-light); }
-.etiqueta-suave { background: #c9a8f0; color: var(--text-heading); }
+.etiqueta-suave { background: var(--bg-surface-soft); color: var(--text-heading); }
 
 .nota-previa {
     position: absolute;
@@ -352,7 +352,7 @@ body {
     align-items: center;
     justify-content: center;
     border-radius: 14px;
-    background: rgba(157, 78, 221, 0.12);
+    background: rgba(123, 44, 191, 0.12);
     color: var(--accent-purple);
     font-size: 1.3rem;
     margin-bottom: 1rem;

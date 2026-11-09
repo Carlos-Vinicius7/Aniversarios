@@ -10,7 +10,7 @@
     --sidebar-collapsed-width: 72px;
     --sidebar-bg: var(--bg-dark-purple);
     --sidebar-bg-hover: var(--bg-light-purple);
-    --sidebar-bg-active: rgba(217, 37, 172, 0.2);
+    --sidebar-bg-active: rgba(194, 24, 139, 0.2);
     --sidebar-text: rgba(255, 255, 255, 0.7);
     --sidebar-text-hover: var(--text-light);
     --sidebar-accent: var(--accent-purple);
@@ -82,7 +82,7 @@ body {
     font-size: 1.6rem;
     color: var(--sidebar-accent-light);
     flex-shrink: 0;
-    filter: drop-shadow(0 0 6px rgba(217, 37, 172, 0.25));
+    filter: drop-shadow(0 0 6px rgba(194, 24, 139, 0.25));
 }
 
 .sidebar-logo .logo-text {

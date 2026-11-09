@@ -1,52 +1,80 @@
 <!-- Fragment: Dashboard -->
-<div class="fragment-header">
-    <h1>Dashboard</h1>
-    <p>Visão geral do sistema de controle de aniversários</p>
+<div class="fragment-header d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4">
+    <div>
+        <h1>Dashboard Comemorativo</h1>
+        <p class="mb-0">Acompanhamento inteligente de aniversários por período e equipe</p>
+    </div>
+    <div class="mt-3 mt-md-0 d-flex gap-2">
+        <button class="btn btn-outline-primary btn-sm" id="dash-btn-disparar-alertas" title="Executar rotina do Serviço de Notificações">
+            <i class="bi bi-bell-fill me-1"></i> Disparar Alertas do Dia
+        </button>
+        <button class="btn btn-outline-secondary btn-sm" id="dash-btn-exportar-ics" title="Baixar arquivo de agenda">
+            <i class="bi bi-calendar-event me-1"></i> Baixar .ICS
+        </button>
+    </div>
 </div>
 
 <!-- Stat Cards -->
 <div class="row g-4 mb-4">
     <div class="col-lg-3 col-md-6">
         <div class="stat-card">
-            <div class="stat-icon"><i class="bi bi-gift"></i></div>
+            <div class="stat-icon stat-icon-primary"><i class="bi bi-gift"></i></div>
             <div class="stat-value" id="stat-total">0</div>
-            <div class="stat-label">Aniversários cadastrados</div>
+            <div class="stat-label">Pessoas Cadastradas</div>
         </div>
     </div>
     <div class="col-lg-3 col-md-6">
         <div class="stat-card">
-            <div class="stat-icon"><i class="bi bi-calendar-event"></i></div>
+            <div class="stat-icon stat-icon-magenta"><i class="bi bi-calendar-check"></i></div>
             <div class="stat-value" id="stat-semana">0</div>
-            <div class="stat-label">Esta semana</div>
+            <div class="stat-label">Aniversariantes Esta Semana</div>
         </div>
     </div>
     <div class="col-lg-3 col-md-6">
         <div class="stat-card">
-            <div class="stat-icon"><i class="bi bi-journal-text"></i></div>
-            <div class="stat-value" id="stat-notas">0</div>
-            <div class="stat-label">Notas criadas</div>
+            <div class="stat-icon stat-icon-peach"><i class="bi bi-stars"></i></div>
+            <div class="stat-value" id="stat-acoes">0</div>
+            <div class="stat-label">Ações Planejadas</div>
         </div>
     </div>
     <div class="col-lg-3 col-md-6">
         <div class="stat-card">
-            <div class="stat-icon"><i class="bi bi-people"></i></div>
-            <div class="stat-value" id="stat-grupos">0</div>
-            <div class="stat-label">Grupos</div>
+            <div class="stat-icon stat-icon-purple"><i class="bi bi-building"></i></div>
+            <div class="stat-value" id="stat-equipes">0</div>
+            <div class="stat-label">Equipes / Departamentos</div>
         </div>
     </div>
 </div>
 
-<!-- Próximos Aniversários -->
-<div class="fragment-card">
-    <h5><i class="bi bi-cake2 me-2 dashboard-icon-title"></i>Próximos Aniversários</h5>
+<!-- ============================================
+     PRÓXIMOS ANIVERSÁRIOS COM FILTROS DE PERÍODO E EQUIPE (Caso de Uso 5)
+     ============================================ -->
+<div class="fragment-card mb-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3 gap-2">
+        <h5 class="mb-0"><i class="bi bi-cake2 me-2 dashboard-icon-title"></i>Próximos Aniversários</h5>
+        <div class="d-flex gap-2 align-items-center flex-wrap">
+            <select class="form-select form-select-sm" id="dash-filtro-periodo" style="width: auto;">
+                <option value="7">Próximos 7 dias</option>
+                <option value="15">Próximos 15 dias</option>
+                <option value="30" selected>Próximos 30 dias</option>
+                <option value="60">Próximos 60 dias</option>
+            </select>
+            <select class="form-select form-select-sm" id="dash-filtro-equipe" style="width: auto;">
+                <option value="">Todas as Equipes</option>
+            </select>
+        </div>
+    </div>
+
     <div class="table-responsive">
-        <table class="table table-hover mb-0">
+        <table class="table table-hover align-middle mb-0" id="tabela-dash-proximos">
             <thead>
                 <tr>
-                    <th class="dashboard-table-header">Nome</th>
+                    <th class="dashboard-table-header">Nome & Função</th>
                     <th class="dashboard-table-header">Data</th>
                     <th class="dashboard-table-header">Idade</th>
-                    <th class="dashboard-table-header">Dias restantes</th>
+                    <th class="dashboard-table-header">Contagem Regressiva</th>
+                    <th class="dashboard-table-header">Equipe / Tipo</th>
+                    <th class="dashboard-table-header text-end">Comemoração Rápida</th>
                 </tr>
             </thead>
             <tbody id="dashboard-proximos-tbody">
@@ -56,19 +84,37 @@
     </div>
     <div id="dashboard-proximos-vazio" class="text-center text-muted py-4" style="display: none;">
         <i class="bi bi-gift" style="font-size: 2rem; display: block; margin-bottom: 8px;"></i>
-        Nenhum aniversário cadastrado ainda.
+        Nenhum aniversário nos próximos dias para os filtros selecionados.
     </div>
 </div>
 
-<!-- Atividade Recente -->
-<div class="fragment-card">
-    <h5><i class="bi bi-clock-history me-2 dashboard-icon-title"></i>Atividade Recente</h5>
-    <ul class="list-unstyled mb-0" id="dashboard-atividades">
-        <!-- Preenchido via JS -->
-    </ul>
-    <div id="dashboard-atividades-vazio" class="text-center text-muted py-4" style="display: none;">
-        <i class="bi bi-clock-history" style="font-size: 2rem; display: block; margin-bottom: 8px;"></i>
-        Nenhuma atividade recente.
+<!-- ============================================
+     HISTÓRICO RECENTE & ATIVIDADES (Casos de Uso 6 e 10)
+     ============================================ -->
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="fragment-card h-100">
+            <h5><i class="bi bi-bell-history me-2 dashboard-icon-title"></i>Alertas & Notificações Recentes</h5>
+            <ul class="list-unstyled mb-0 mt-3" id="dash-lista-alertas">
+                <!-- Preenchido via JS -->
+            </ul>
+            <div id="dash-alertas-vazio" class="text-center text-muted py-4" style="display: none;">
+                <i class="bi bi-bell-slash" style="font-size: 2rem; display: block; margin-bottom: 8px;"></i>
+                Nenhum alerta recente disparado.
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="fragment-card h-100">
+            <h5><i class="bi bi-clock-history me-2 dashboard-icon-title"></i>Atividade do Sistema</h5>
+            <ul class="list-unstyled mb-0 mt-3" id="dashboard-atividades">
+                <!-- Preenchido via JS -->
+            </ul>
+            <div id="dashboard-atividades-vazio" class="text-center text-muted py-4" style="display: none;">
+                <i class="bi bi-clock-history" style="font-size: 2rem; display: block; margin-bottom: 8px;"></i>
+                Nenhuma atividade recente registrada.
+            </div>
+        </div>
     </div>
 </div>
-

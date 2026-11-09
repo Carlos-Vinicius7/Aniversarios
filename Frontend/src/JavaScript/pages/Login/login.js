@@ -1,83 +1,75 @@
 document.addEventListener('DOMContentLoaded', () => {
-    const linkToLogin = document.getElementById('link-to-login');
-    const linkToCadastro = document.getElementById('link-to-cadastro');
-    
-    const cadastroContainer = document.getElementById('cadastro-container');
-    const loginContainer = document.getElementById('login-container');
+    const formularioLogin = document.querySelector('.formulario-login');
+    const areaLogin = document.getElementById('login-container');
+    const areaAlteracaoSenha = document.getElementById('alterar-senha-container');
 
-    if (linkToLogin && linkToCadastro && cadastroContainer && loginContainer) {
-        linkToLogin.addEventListener('click', function(e) {
-            e.preventDefault();
-            cadastroContainer.style.display = 'none';
-            loginContainer.style.display = 'block';
-        });
-
-        linkToCadastro.addEventListener('click', function(e) {
-            e.preventDefault();
-            loginContainer.style.display = 'none';
-            cadastroContainer.style.display = 'block';
-        });
+    function mostrarAlteracaoSenha() {
+        areaLogin.hidden = true;
+        areaAlteracaoSenha.hidden = false;
+        window.location.hash = 'alterar-senha';
     }
 
-    // Permite abrir direto um dos formulários a partir da landing page:
-    // login.html#entrar  ou  login.html#cadastro
-    function mostrarFormularioPelaHash() {
-        if (!cadastroContainer || !loginContainer) return;
-        const hash = window.location.hash;
-        if (hash === '#entrar') {
-            cadastroContainer.style.display = 'none';
-            loginContainer.style.display = 'block';
-        } else if (hash === '#cadastro') {
-            loginContainer.style.display = 'none';
-            cadastroContainer.style.display = 'block';
-        }
-    }
-    mostrarFormularioPelaHash();
-    window.addEventListener('hashchange', mostrarFormularioPelaHash);
-
-    const formLogin = document.querySelector('.formulario-login');
-    const formCadastro = document.querySelector('.formulario-cadastro');
-
-    if (formLogin) {
-        formLogin.addEventListener('submit', async function(e) {
-            e.preventDefault();
+    if (formularioLogin) {
+        formularioLogin.addEventListener('submit', async function(eventoEntrada) {
+            eventoEntrada.preventDefault();
             const erro = document.getElementById('login-error');
-            const botao = formLogin.querySelector('button[type="submit"]');
+            const botaoAtual = formularioLogin.querySelector('button[type="submit"]');
             erro.hidden = true;
-            botao.disabled = true;
+            botaoAtual.disabled = true;
             try {
-                const dados = new FormData(formLogin);
-                await AppData.entrar(dados.get('email'), dados.get('senha'));
-                window.location.replace('../App/app.html');
-            } catch (error) {
-                erro.textContent = error.message;
+                const dadosFormulario = new FormData(formularioLogin);
+                const resultado = await DadosAplicacao.entrar(dadosFormulario.get('email'), dadosFormulario.get('senha'));
+                if (resultado.senhaAlteracaoPendente) {
+                    mostrarAlteracaoSenha();
+                } else {
+                    window.location.replace('../App/app.html');
+                }
+            } catch (erroCapturado) {
+                erro.textContent = erroCapturado.message;
                 erro.hidden = false;
             } finally {
-                botao.disabled = false;
+                botaoAtual.disabled = false;
             }
         });
     }
 
-    if (formCadastro) {
-        formCadastro.addEventListener('submit', async function(e) {
-            e.preventDefault();
-            const erro = document.getElementById('cadastro-error');
-            const botao = formCadastro.querySelector('button[type="submit"]');
+    const formularioAlterarSenha = document.querySelector('.formulario-alterar-senha');
+    if (formularioAlterarSenha) {
+        if (window.location.hash === '#alterar-senha') {
+            DadosAplicacao.consultarSessao().then(resultado => {
+                if (resultado.usuario.senhaAlteracaoPendente) {
+                    mostrarAlteracaoSenha();
+                } else {
+                    window.location.replace('../App/app.html');
+                }
+            }).catch(erroCapturado => {
+                if (erroCapturado.statusCode !== 401) {
+                    const mensagem = document.getElementById('alterar-senha-error');
+                    mensagem.textContent = erroCapturado.message;
+                    mensagem.hidden = false;
+                }
+            });
+        }
+
+        formularioAlterarSenha.addEventListener('submit', async eventoDisparado => {
+            eventoDisparado.preventDefault();
+            const erro = document.getElementById('alterar-senha-error');
+            const botaoAtual = formularioAlterarSenha.querySelector('button[type="submit"]');
             erro.hidden = true;
-            botao.disabled = true;
+            botaoAtual.disabled = true;
             try {
-                const dados = new FormData(formCadastro);
-                await AppData.registrar(
-                    dados.get('nome'),
-                    dados.get('email'),
-                    dados.get('senha')
+                const dadosFormulario = new FormData(formularioAlterarSenha);
+                await DadosAplicacao.alterarSenha(
+                    dadosFormulario.get('senhaAtual'),
+                    dadosFormulario.get('novaSenha'),
+                    dadosFormulario.get('confirmacao')
                 );
                 window.location.replace('../App/app.html');
-            } catch (error) {
-                erro.textContent = error.message;
+            } catch (erroCapturado) {
+                erro.textContent = erroCapturado.message;
                 erro.hidden = false;
             } finally {
-                botao.disabled = false;
+                botaoAtual.disabled = false;
             }
         });
     }

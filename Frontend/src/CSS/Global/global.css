@@ -3,3 +3,53 @@
 @import url(Normalizacao.css);
 
 @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
+
+body {
+    color: var(--text-body);
+    background-color: var(--bg-page);
+}
+
+a {
+    color: var(--bs-link-color);
+}
+
+a:hover {
+    color: var(--bs-link-hover-color);
+}
+
+.btn-primary {
+    --bs-btn-color: var(--text-light);
+    --bs-btn-bg: var(--accent-purple);
+    --bs-btn-border-color: var(--accent-purple);
+    --bs-btn-hover-color: var(--text-light);
+    --bs-btn-hover-bg: var(--accent-magenta);
+    --bs-btn-hover-border-color: var(--accent-magenta);
+    --bs-btn-active-color: var(--text-light);
+    --bs-btn-active-bg: var(--accent-magenta);
+    --bs-btn-active-border-color: var(--accent-magenta);
+    --bs-btn-disabled-color: var(--text-light);
+    --bs-btn-disabled-bg: var(--accent-purple);
+    --bs-btn-disabled-border-color: var(--accent-purple);
+}
+
+.btn-outline-primary {
+    --bs-btn-color: var(--accent-purple);
+    --bs-btn-border-color: var(--accent-purple);
+    --bs-btn-hover-color: var(--text-light);
+    --bs-btn-hover-bg: var(--accent-purple);
+    --bs-btn-hover-border-color: var(--accent-purple);
+    --bs-btn-active-color: var(--text-light);
+    --bs-btn-active-bg: var(--accent-purple);
+    --bs-btn-active-border-color: var(--accent-purple);
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--accent-purple);
+    box-shadow: 0 0 0 0.2rem rgba(123, 44, 191, 0.16);
+}
+
+.form-check-input:checked {
+    border-color: var(--accent-purple);
+    background-color: var(--accent-purple);
+}

@@ -42,7 +42,7 @@
 
 .form-control-custom {
     border-radius: 10px; 
-    border: 1px solid rgba(157, 78, 221, 0.35); 
+    border: 1px solid var(--border-subtle);
     padding: 10px 14px; 
     font-family: 'Outfit', sans-serif;
     background-color: var(--bg-page);
@@ -53,7 +53,7 @@
     background-color: var(--bg-surface);
     color: var(--text-heading);
     border-color: var(--accent-magenta);
-    box-shadow: 0 0 0 0.25rem rgba(217, 37, 172, 0.25);
+    box-shadow: 0 0 0 0.25rem rgba(194, 24, 139, 0.2);
 }
 
 .btn-save-changes {
@@ -77,4 +77,30 @@
 
 .form-check-input {
     cursor: pointer;
+}
+
+.actor-hierarchy {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+}
+
+.actor-hierarchy-card {
+    height: 100%;
+    padding: 16px;
+    border: 1px solid var(--border-subtle);
+    border-top: 3px solid var(--accent-purple);
+    border-radius: 12px;
+    background: var(--bg-surface);
+}
+
+.actor-hierarchy-card h6 {
+    color: var(--text-heading);
+    font-weight: 600;
+}
+
+.actor-hierarchy-card p {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.85rem;
 }

@@ -13,10 +13,11 @@ class Connection {
             if (!is_file($arquivoConfig)) {
                 $arquivoConfig = __DIR__ . '/../Config/database.example.php';
             }
-            $config = require $arquivoConfig;
+            $configuracao = require $arquivoConfig;
 
             foreach (['host', 'port', 'banco', 'usuario', 'senha'] as $chave) {
-                if (!isset($config[$chave]) || $config[$chave] === '') {
+                if (!array_key_exists($chave, $configuracao)
+                    || ($chave !== 'senha' && $configuracao[$chave] === '')) {
                     $variavel = [
                         'host' => 'DB_HOST',
                         'port' => 'DB_PORT',
@@ -30,13 +31,13 @@ class Connection {
                 }
             }
 
-            $dsn = "mysql:host={$config['host']};port={$config['port']};dbname={$config['banco']};charset=utf8mb4";
+            $origemDados = "mysql:host={$configuracao['host']};port={$configuracao['port']};dbname={$configuracao['banco']};charset=utf8mb4";
 
             try {
                 self::$instancia = new PDO(
-                    $dsn,
-                    $config['usuario'],
-                    $config['senha'],
+                    $origemDados,
+                    $configuracao['usuario'],
+                    $configuracao['senha'],
                     [
                         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
                         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
