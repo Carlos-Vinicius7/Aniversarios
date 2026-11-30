@@ -2,6 +2,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const mesesAbreviados = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
     let mesAtual = new Date().getMonth();
     let anoAtual = new Date().getFullYear();
+    let celulaSelecionada = null;
 
     function renderizarCalendario() {
         const gradeCalendario = document.getElementById('cal-grid');
@@ -44,7 +45,17 @@ document.addEventListener('DOMContentLoaded', () => {
             celula.dataset.date = `${anoAtual}-${String(mesAtual + 1).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
             celula.tabIndex = 0;
             celula.setAttribute('role', 'button');
-            celula.setAttribute('aria-label', `Ver detalhes de ${dia} de ${DadosAplicacao.MESES[mesAtual]} de ${anoAtual}`);
+            const aniversariosDoDia = aniversariosPorDia[dia] || [];
+            const notasDoDia = notasPorDia[dia] || [];
+            const resumoEventos = [
+                ...aniversariosDoDia.map(aniversario => `aniversário de ${aniversario.nome}`),
+                ...notasDoDia.map(nota => `nota: ${nota.titulo}`)
+            ];
+            const rotuloEventos = resumoEventos.length
+                ? `, ${resumoEventos.join(', ')}`
+                : ', sem eventos';
+            celula.setAttribute('aria-label', `Ver detalhes de ${dia} de ${DadosAplicacao.MESES[mesAtual]} de ${anoAtual}${rotuloEventos}`);
+            if (ehHoje) celula.setAttribute('aria-current', 'date');
 
             const numero = document.createElement('span');
             numero.className = 'calendar-day-number';
@@ -93,6 +104,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const aniversarios = DadosAplicacao.getAniversariosDoMes(mes - 1, ano)
             .filter(aniversario => aniversario.dia === dia);
         const notas = DadosAplicacao.getNotasDoDia(dataISO);
+        celulaSelecionada = document.querySelector(`.calendar-day[data-date="${dataISO}"]`);
 
         titulo.textContent = dataSelecionada.toLocaleDateString('pt-BR', {
             weekday: 'long', day: '2-digit', month: 'long', year: 'numeric'
@@ -126,6 +138,8 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         painel.hidden = false;
+        titulo.tabIndex = -1;
+        titulo.focus({ preventScroll: true });
         painel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
 
@@ -197,13 +211,17 @@ document.addEventListener('DOMContentLoaded', () => {
             mostrarDetalhesDoDia(dia.dataset.date);
         } else if (eventoDisparado.target.closest('#cal-dia-fechar')) {
             document.getElementById('cal-dia-detalhes').hidden = true;
+            celulaSelecionada?.focus();
+            celulaSelecionada = null;
         } else if (eventoDisparado.target.closest('#cal-prev')) {
             document.getElementById('cal-dia-detalhes').hidden = true;
+            celulaSelecionada = null;
             mesAtual--;
             if (mesAtual < 0) { mesAtual = 11; anoAtual--; }
             renderizarCalendario();
         } else if (eventoDisparado.target.closest('#cal-next')) {
             document.getElementById('cal-dia-detalhes').hidden = true;
+            celulaSelecionada = null;
             mesAtual++;
             if (mesAtual > 11) { mesAtual = 0; anoAtual++; }
             renderizarCalendario();

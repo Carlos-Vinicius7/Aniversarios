@@ -332,6 +332,47 @@ assertCondition($papelAtualizado['ator'] === Ator::RH, 'Administrador consegue a
 $_SESSION['usuario_perfil'] = Ator::ADMIN;
 $_SESSION['ator_ativo'] = Ator::ADMIN;
 
+$edicaoPropriaNegada = false;
+try {
+    $apiController->dispatch('usuarios.editar', 'PUT', [
+        'usuarioId' => 1,
+        'nome' => 'Administrador de Teste',
+        'email' => 'admin@empresa.com',
+        'ator' => Ator::ADMIN,
+        'departamento' => '',
+    ]);
+} catch (ApiException $erroCapturado) {
+    $edicaoPropriaNegada = $erroCapturado->codigoStatus === 422;
+}
+assertCondition($edicaoPropriaNegada, 'Administrador não edita a própria conta pelo gerenciamento');
+$exclusaoPropriaNegada = false;
+try {
+    $apiController->dispatch('usuarios.excluir', 'DELETE', ['usuarioId' => 1]);
+} catch (ApiException $erroCapturado) {
+    $exclusaoPropriaNegada = $erroCapturado->codigoStatus === 422;
+}
+assertCondition($exclusaoPropriaNegada, 'Administrador não exclui a própria conta');
+$edicaoSemBancoNegada = false;
+try {
+    $apiController->dispatch('usuarios.editar', 'PUT', [
+        'usuarioId' => 2,
+        'nome' => 'Conta de Teste',
+        'email' => 'conta.teste@empresa.com',
+        'ator' => Ator::CLIENTE,
+        'departamento' => '',
+    ]);
+} catch (ApiException $erroCapturado) {
+    $edicaoSemBancoNegada = $erroCapturado->codigoStatus === 503;
+}
+assertCondition($edicaoSemBancoNegada, 'Edição de outra conta exige banco conectado');
+$exclusaoSemBancoNegada = false;
+try {
+    $apiController->dispatch('usuarios.excluir', 'DELETE', ['usuarioId' => 2]);
+} catch (ApiException $erroCapturado) {
+    $exclusaoSemBancoNegada = $erroCapturado->codigoStatus === 503;
+}
+assertCondition($exclusaoSemBancoNegada, 'Exclusão de outra conta exige banco conectado');
+
 $_SESSION['usuario_perfil'] = Ator::RH;
 $_SESSION['ator_ativo'] = Ator::RH;
 $listagemContasNegada = false;
@@ -362,6 +403,26 @@ try {
     $alteracaoPapelNegada = $erroCapturado->codigoStatus === 403;
 }
 assertCondition($alteracaoPapelNegada, 'API bloqueia alteração de papéis para atores sem permissão');
+$edicaoContaNegada = false;
+try {
+    $apiController->dispatch('usuarios.editar', 'PUT', [
+        'usuarioId' => 2,
+        'nome' => 'Conta de Teste',
+        'email' => 'conta.teste@empresa.com',
+        'ator' => Ator::CLIENTE,
+        'departamento' => '',
+    ]);
+} catch (ApiException $erroCapturado) {
+    $edicaoContaNegada = $erroCapturado->codigoStatus === 403;
+}
+assertCondition($edicaoContaNegada, 'API bloqueia edição de contas para atores sem permissão');
+$exclusaoContaNegada = false;
+try {
+    $apiController->dispatch('usuarios.excluir', 'DELETE', ['usuarioId' => 2]);
+} catch (ApiException $erroCapturado) {
+    $exclusaoContaNegada = $erroCapturado->codigoStatus === 403;
+}
+assertCondition($exclusaoContaNegada, 'API bloqueia exclusão de contas para atores sem permissão');
 
 $_SESSION['usuario_perfil'] = Ator::COLABORADOR;
 $cadastroNegado = false;

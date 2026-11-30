@@ -41,7 +41,7 @@
 <body>
 
     <!-- Mobile Toggle Button -->
-    <button class="mobile-toggle" id="mobile-toggle" aria-label="Abrir menu">
+    <button class="mobile-toggle" id="mobile-toggle" aria-label="Abrir menu" aria-expanded="false">
         <i class="bi bi-list"></i>
     </button>
 
@@ -61,7 +61,7 @@
                     <i class="bi bi-gift-fill logo-icon"></i>
                     <span class="logo-text">Controle Aniversários</span>
                 </a>
-                <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Recolher menu">
+                <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Recolher menu" aria-expanded="true">
                     <i class="bi bi-chevron-double-left"></i>
                 </button>
             </div>
@@ -128,6 +128,7 @@
              MAIN CONTENT AREA
              ============================================ -->
         <main class="main-content">
+            <p id="app-feedback" class="alert alert-danger mb-3" role="alert" hidden></p>
             <!-- Barra Superior de Seleção do Ator Ativo -->
             <div class="actor-bar d-flex flex-wrap align-items-center gap-3 p-3 mb-4 rounded-4 shadow-sm" style="background: rgba(255, 255, 255, 0.95); border-left: 5px solid var(--accent-purple);">
                 <span class="badge px-3 py-2" style="background-color: var(--accent-purple); font-size: 0.85rem;" id="actor-active-badge">
@@ -139,7 +140,7 @@
                 </div>
             </div>
 
-            <div id="content-area">
+            <div id="content-area" role="region" aria-label="Conteúdo da página" aria-busy="false" tabindex="-1">
                 <!-- Os fragmentos serão injetados aqui via JavaScript -->
             </div>
         </main>

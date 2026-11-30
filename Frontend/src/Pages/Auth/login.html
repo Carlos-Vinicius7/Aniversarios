@@ -31,15 +31,15 @@
                     <form class="formulario-login">
                         <label class="grupo-campo">
                             <i class="bi bi-envelope"></i>
-                            <input type="email" name="email" placeholder="Seu e-mail" autocomplete="email" maxlength="50" required>
+                            <input type="email" name="email" aria-label="E-mail" placeholder="Seu e-mail" autocomplete="email" maxlength="50" required>
                         </label>
                         <label class="grupo-campo">
                             <i class="bi bi-lock"></i>
-                            <input type="password" name="senha" placeholder="Sua senha" autocomplete="current-password" required>
+                            <input type="password" name="senha" aria-label="Senha" placeholder="Sua senha" autocomplete="current-password" required>
                         </label>
                         <button class="botao-enviar" type="submit">Entrar</button>
                     </form>
-                    <p class="texto-auxiliar" id="login-error" role="alert" hidden></p>
+                    <p class="texto-auxiliar" id="login-error" role="alert" aria-live="assertive" hidden></p>
                 </div>
                 <div id="alterar-senha-container" hidden>
                     <h2>Defina sua nova senha</h2>
@@ -47,19 +47,19 @@
                     <form class="formulario-alterar-senha">
                         <label class="grupo-campo">
                             <i class="bi bi-lock"></i>
-                            <input type="password" name="senhaAtual" placeholder="Senha atual (12345678)" autocomplete="current-password" required>
+                            <input type="password" name="senhaAtual" aria-label="Senha atual" placeholder="Senha atual (12345678)" autocomplete="current-password" required>
                         </label>
                         <label class="grupo-campo">
                             <i class="bi bi-key"></i>
-                            <input type="password" name="novaSenha" placeholder="Nova senha (mínimo 8 caracteres)" minlength="8" autocomplete="new-password" required>
+                            <input type="password" name="novaSenha" aria-label="Nova senha" placeholder="Nova senha (mínimo 8 caracteres)" minlength="8" autocomplete="new-password" required>
                         </label>
                         <label class="grupo-campo">
                             <i class="bi bi-key-fill"></i>
-                            <input type="password" name="confirmacao" placeholder="Confirme a nova senha" minlength="8" autocomplete="new-password" required>
+                            <input type="password" name="confirmacao" aria-label="Confirmação da nova senha" placeholder="Confirme a nova senha" minlength="8" autocomplete="new-password" required>
                         </label>
                         <button class="botao-enviar" type="submit">Salvar nova senha</button>
                     </form>
-                    <p class="texto-auxiliar" id="alterar-senha-error" role="alert" hidden></p>
+                    <p class="texto-auxiliar" id="alterar-senha-error" role="alert" aria-live="assertive" hidden></p>
                 </div>
             </div>
         </section>

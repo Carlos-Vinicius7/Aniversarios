@@ -1,4 +1,14 @@
 document.addEventListener('DOMContentLoaded', () => {
+    function atualizarStatusNota(mensagem, ehErro = false) {
+        const status = document.getElementById('nota-form-status');
+        if (!status) return;
+        status.textContent = mensagem;
+        status.classList.toggle('text-danger', ehErro);
+        status.classList.toggle('text-success', !ehErro && Boolean(mensagem));
+        status.setAttribute('role', ehErro ? 'alert' : 'status');
+        status.setAttribute('aria-live', ehErro ? 'assertive' : 'polite');
+    }
+
     function renderNotas() {
         const elementoListaNotas = document.getElementById('lista-notas');
         const mensagemSemNotas = document.getElementById('no-notas-msg');
@@ -27,11 +37,19 @@ document.addEventListener('DOMContentLoaded', () => {
             editar.className = 'btn btn-sm btn-outline-secondary py-0 px-1 btn-editar-nota';
             editar.dataset.id = nota.id;
             editar.title = 'Editar nota';
-            editar.innerHTML = '<i class="bi bi-pencil"></i>';
+            editar.setAttribute('aria-label', `Editar nota: ${nota.titulo}`);
+            const iconeEditar = document.createElement('i');
+            iconeEditar.className = 'bi bi-pencil';
+            iconeEditar.setAttribute('aria-hidden', 'true');
+            editar.appendChild(iconeEditar);
             remover.className = 'btn btn-sm btn-outline-danger py-0 px-1 btn-remover-nota';
             remover.dataset.id = nota.id;
             remover.title = 'Excluir nota';
-            remover.innerHTML = '<i class="bi bi-trash"></i>';
+            remover.setAttribute('aria-label', `Excluir nota: ${nota.titulo}`);
+            const iconeRemover = document.createElement('i');
+            iconeRemover.className = 'bi bi-trash';
+            iconeRemover.setAttribute('aria-hidden', 'true');
+            remover.appendChild(iconeRemover);
             acoes.append(editar, remover);
             cabecalho.append(titulo, acoes);
 
@@ -40,7 +58,10 @@ document.addEventListener('DOMContentLoaded', () => {
             conteudo.textContent = nota.conteudo;
             dataAtual.className = 'd-inline-flex align-items-center gap-1';
             dataAtual.style.cssText = 'font-size: 0.75rem; color: var(--accent-purple); font-weight: 500;';
-            dataAtual.innerHTML = '<i class="bi bi-calendar-event"></i>';
+            const iconeData = document.createElement('i');
+            iconeData.className = 'bi bi-calendar-event';
+            iconeData.setAttribute('aria-hidden', 'true');
+            dataAtual.appendChild(iconeData);
             dataAtual.append(nota.data ? DadosAplicacao.formatarDataExtenso(nota.data) : 'Sem data definida');
             cartaoElemento.append(cabecalho, conteudo, dataAtual);
             elementoListaNotas.appendChild(cartaoElemento);
@@ -95,12 +116,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const remover = eventoDisparado.target.closest('.btn-remover-nota');
         if (remover && confirm('Deseja excluir esta nota?')) {
+            remover.disabled = true;
             try {
                 await DadosAplicacao.removerNota(remover.dataset.id);
                 if (document.getElementById('nota-id').value === remover.dataset.id) limparEditorNota();
                 renderNotas();
+                atualizarStatusNota('Nota excluída.');
             } catch (erroCapturado) {
-                alert(erroCapturado.message);
+                atualizarStatusNota(erroCapturado.message, true);
+            } finally {
+                remover.disabled = false;
             }
         }
     });
@@ -117,6 +142,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const id = document.getElementById('nota-id').value;
         const botaoAtual = document.getElementById('btn-salvar-nota');
         botaoAtual.disabled = true;
+        atualizarStatusNota(id ? 'Atualizando nota...' : 'Salvando nota...');
         try {
             if (id) {
                 await DadosAplicacao.atualizarNota(id, { titulo, conteudo: conteudo, data: dataAtual });
@@ -125,8 +151,9 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             limparEditorNota();
             renderNotas();
+            atualizarStatusNota(id ? 'Nota atualizada.' : 'Nota salva.');
         } catch (erroCapturado) {
-            alert(erroCapturado.message);
+            atualizarStatusNota(erroCapturado.message, true);
         } finally {
             botaoAtual.disabled = false;
         }

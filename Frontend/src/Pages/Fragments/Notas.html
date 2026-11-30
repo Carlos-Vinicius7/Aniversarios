@@ -8,7 +8,7 @@
 <div class="notas-container">
     <!-- Left Sidebar: Lista de Notas -->
     <div class="notas-sidebar" id="lista-notas">
-        <div id="no-notas-msg" class="text-center text-muted mt-5" style="font-size: 0.9rem;">
+        <div id="no-notas-msg" class="text-center text-muted mt-5" style="font-size: 0.9rem;" role="status">
             <i class="bi bi-journal-x" style="font-size: 2rem; color: var(--text-muted); display: block; margin-bottom: 10px;"></i>
             Nenhuma nota cadastrada.
         </div>
@@ -20,6 +20,7 @@
         <div class="editor-content-area flex-grow-1">
             <form id="form-nova-nota">
                 <input type="hidden" id="nota-id">
+                <label class="visually-hidden" for="nota-titulo">Título da nota</label>
                 <input type="text" id="nota-titulo" class="form-control mb-2" style="border: none; font-size: 1.5rem; font-weight: 600; background: transparent; box-shadow: none;" placeholder="Título da Nota" required>
 
                 <div class="d-flex align-items-center gap-2 mb-3" id="nota-data-wrapper">
@@ -28,8 +29,10 @@
                     <input type="date" id="nota-data" class="form-control form-control-sm" style="max-width: 170px;" required>
                 </div>
 
+                <label class="visually-hidden" for="nota-conteudo">Conteúdo da nota</label>
                 <textarea id="nota-conteudo" class="form-control mb-3" style="border: none; resize: none; min-height: 260px; background: transparent; font-size: 0.95rem; box-shadow: none;" placeholder="Escreva o conteúdo da sua nota aqui..." required></textarea>
                 
+                <p id="nota-form-status" class="small mb-2" role="status" aria-live="polite" aria-atomic="true"></p>
                 <div class="d-flex justify-content-end gap-2">
                     <button type="button" class="btn btn-outline-secondary d-none" id="btn-cancelar-edicao-nota">Cancelar</button>
                     <button type="submit" class="btn" id="btn-salvar-nota" style="background-color: var(--accent-purple); color: var(--text-light); border-radius: 8px;">

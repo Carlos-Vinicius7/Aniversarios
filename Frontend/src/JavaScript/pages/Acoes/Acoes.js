@@ -2,6 +2,16 @@ document.addEventListener('DOMContentLoaded', () => {
     let filtroStatusAcao = '';
     let filtroTipoHistorico = '';
 
+    function atualizarStatusAcao(mensagem, ehErro = false) {
+        const status = document.getElementById('acoes-status');
+        if (!status) return;
+        status.textContent = mensagem;
+        status.classList.toggle('text-danger', ehErro);
+        status.classList.toggle('text-success', !ehErro && Boolean(mensagem));
+        status.setAttribute('role', ehErro ? 'alert' : 'status');
+        status.setAttribute('aria-live', ehErro ? 'assertive' : 'polite');
+    }
+
     function renderizarAcoesEHistorico() {
         const corpoTabelaAcoes = document.getElementById('acoes-tbody');
         const estadoVazioAcoes = document.getElementById('acoes-vazio');
@@ -104,6 +114,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 botaoConcluir.dataset.id = acao.id;
                 botaoConcluir.dataset.status = 'Concluída';
                 botaoConcluir.title = 'Marcar como Concluída';
+                botaoConcluir.setAttribute('aria-label', `Marcar ação de ${acao.pessoaNome || 'aniversariante'} como concluída`);
                 botaoConcluir.innerHTML = '<i class="bi bi-check2"></i> Concluir';
                 celulaAcoes.appendChild(botaoConcluir);
             }
@@ -114,6 +125,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 botaoEmAndamento.dataset.id = acao.id;
                 botaoEmAndamento.dataset.status = 'Em Andamento';
                 botaoEmAndamento.title = 'Iniciar Preparação';
+                botaoEmAndamento.setAttribute('aria-label', `Iniciar preparação da ação de ${acao.pessoaNome || 'aniversariante'}`);
                 botaoEmAndamento.innerHTML = '<i class="bi bi-play"></i> Iniciar';
                 celulaAcoes.appendChild(botaoEmAndamento);
             }
@@ -195,11 +207,11 @@ document.addEventListener('DOMContentLoaded', () => {
             opcaoVazia.textContent = 'Escolha a pessoa...';
             seletorPessoas.appendChild(opcaoVazia);
 
-            DadosAplicacao.getAniversarios().forEach(elementoParagrafo => {
+            DadosAplicacao.getAniversarios().forEach(pessoa => {
                 const opcao = document.createElement('option');
-                opcao.value = elementoParagrafo.id;
-                opcao.textContent = `${elementoParagrafo.nome} (${elementoParagrafo.departamento || elementoParagrafo.grupo})`;
-                if (String(elementoParagrafo.id) === valorSelecionado) opcao.selected = true;
+                opcao.value = pessoa.id;
+                opcao.textContent = `${pessoa.nome} (${pessoa.departamento || pessoa.grupo})`;
+                if (String(pessoa.id) === valorSelecionado) opcao.selected = true;
                 seletorPessoas.appendChild(opcao);
             });
         }
@@ -237,22 +249,33 @@ document.addEventListener('DOMContentLoaded', () => {
         if (botaoStatus) {
             const acaoId = botaoStatus.dataset.id;
             const novoStatus = botaoStatus.dataset.status;
+            botaoStatus.disabled = true;
+            atualizarStatusAcao(`Atualizando status para "${novoStatus}"...`);
             try {
                 await DadosAplicacao.atualizarStatusAcao(acaoId, novoStatus);
                 renderizarAcoesEHistorico();
+                atualizarStatusAcao('Status da ação atualizado.');
             } catch (erroCapturado) {
-                alert(erroCapturado.message);
+                atualizarStatusAcao(erroCapturado.message, true);
+            } finally {
+                botaoStatus.disabled = false;
             }
             return;
         }
 
         // Recarregar histórico
-        if (eventoDisparado.target.closest('#btn-recarregar-historico')) {
+        const botaoRecarregar = eventoDisparado.target.closest('#btn-recarregar-historico');
+        if (botaoRecarregar) {
+            botaoRecarregar.disabled = true;
+            atualizarStatusAcao('Atualizando histórico...');
             try {
                 await DadosAplicacao.carregarHistorico();
                 renderizarAcoesEHistorico();
+                atualizarStatusAcao('Histórico atualizado.');
             } catch (erroCapturado) {
-                alert(erroCapturado.message);
+                atualizarStatusAcao(erroCapturado.message, true);
+            } finally {
+                botaoRecarregar.disabled = false;
             }
         }
     });
@@ -271,6 +294,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const btn = document.getElementById('btn-confirmar-criar-acao');
             btn.disabled = true;
+            atualizarStatusAcao('Salvando ação comemorativa...');
             try {
                 await DadosAplicacao.planejarAcao({
                     pessoaId: identificadorPessoa,
@@ -283,9 +307,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 const elementoModal = document.getElementById('modal-nova-acao-comemorativa');
                 if (elementoModal) bootstrap.Modal.getOrCreateInstance(elementoModal).hide();
                 renderizarAcoesEHistorico();
-                alert('Ação comemorativa planejada com sucesso!');
+                atualizarStatusAcao('Ação comemorativa planejada com sucesso.');
             } catch (erroCapturado) {
-                alert(erroCapturado.message);
+                atualizarStatusAcao(erroCapturado.message, true);
             } finally {
                 btn.disabled = false;
             }

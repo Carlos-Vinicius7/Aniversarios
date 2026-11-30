@@ -171,6 +171,14 @@ const DadosAplicacao = (() => {
         return requisitar('usuarios.criar', 'POST', { nome: nome, email, ator, departamento });
     }
 
+    function editarUsuario(usuarioId, dadosUsuario) {
+        return requisitar('usuarios.editar', 'PUT', { usuarioId, ...dadosUsuario });
+    }
+
+    function excluirUsuario(usuarioId) {
+        return requisitar('usuarios.excluir', 'DELETE', { usuarioId });
+    }
+
     function alterarSenha(senhaAtual, novaSenha, confirmacao) {
         return requisitar('auth.alterar-senha', 'POST', { senhaAtual, novaSenha, confirmacao });
     }
@@ -562,6 +570,8 @@ const DadosAplicacao = (() => {
         listarUsuarios,
         consultarStatusBanco,
         criarUsuario,
+        editarUsuario,
+        excluirUsuario,
         alterarSenha,
         atualizarAtorUsuario,
         // Aniversários e Contatos (Casos de Uso 1, 2, 9)

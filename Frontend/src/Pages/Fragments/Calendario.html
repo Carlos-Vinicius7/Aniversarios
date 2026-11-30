@@ -9,9 +9,9 @@
 <!-- Calendário Completo -->
 <div class="calendar-wrapper fragment-card mb-4">
     <div class="calendar-header">
-        <button class="calendar-nav-btn" id="cal-prev"><i class="bi bi-chevron-left"></i></button>
-        <h4 id="cal-titulo">Carregando...</h4>
-        <button class="calendar-nav-btn" id="cal-next"><i class="bi bi-chevron-right"></i></button>
+        <button type="button" class="calendar-nav-btn" id="cal-prev" aria-label="Mês anterior"><i class="bi bi-chevron-left" aria-hidden="true"></i></button>
+        <h4 id="cal-titulo" aria-live="polite" aria-atomic="true">Carregando...</h4>
+        <button type="button" class="calendar-nav-btn" id="cal-next" aria-label="Próximo mês"><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
     </div>
     
     <div class="calendar-grid" id="cal-grid">
@@ -27,7 +27,7 @@
     </div>
 </div>
 
-<section class="fragment-card mb-4" id="cal-dia-detalhes" hidden aria-live="polite">
+<section class="fragment-card mb-4" id="cal-dia-detalhes" hidden aria-live="polite" tabindex="-1">
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h5 class="mb-0" id="cal-dia-titulo">Detalhes do dia</h5>
         <button type="button" class="btn btn-sm btn-outline-secondary" id="cal-dia-fechar">Fechar</button>

@@ -1,6 +1,31 @@
 document.addEventListener('DOMContentLoaded', () => {
     let periodoDiasAtual = 30;
     let equipeFiltroAtual = '';
+    let versaoRenderizacao = 0;
+
+    function definirLinkWhatsAppIndisponivel(link) {
+        link.removeAttribute('href');
+        link.setAttribute('aria-disabled', 'true');
+        link.tabIndex = -1;
+        link.classList.add('disabled');
+    }
+
+    function definirLinkWhatsAppDisponivel(link, endereco) {
+        link.href = endereco;
+        link.removeAttribute('aria-disabled');
+        link.removeAttribute('tabindex');
+        link.classList.remove('disabled');
+    }
+
+    function atualizarStatusAcao(mensagem, ehErro = false) {
+        const status = document.getElementById('dash-action-status');
+        if (!status) return;
+        status.textContent = mensagem;
+        status.classList.toggle('text-danger', ehErro);
+        status.classList.toggle('text-success', !ehErro && Boolean(mensagem));
+        status.setAttribute('role', ehErro ? 'alert' : 'status');
+        status.setAttribute('aria-live', ehErro ? 'assertive' : 'polite');
+    }
 
     function renderizarDashboard() {
         const quantidadeTotal = document.getElementById('stat-total');
@@ -38,8 +63,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const proximos = DadosAplicacao.getProximosAniversarios(10, equipeFiltroAtual || null, periodoDiasAtual);
         const tabela = corpoTabela.closest('table');
         const aniversariosVazio = document.getElementById('dashboard-proximos-vazio');
+        const statusLinks = document.getElementById('dash-links-status');
+        const versaoAtual = ++versaoRenderizacao;
 
         corpoTabela.replaceChildren();
+        statusLinks.textContent = '';
         tabela.style.display = proximos.length ? '' : 'none';
         aniversariosVazio.style.display = proximos.length ? 'none' : 'block';
 
@@ -95,19 +123,28 @@ document.addEventListener('DOMContentLoaded', () => {
             if (aniversario.telefone) {
                 const botaoWhatsApp = document.createElement('a');
                 botaoWhatsApp.className = 'btn btn-sm btn-outline-success py-0 px-2';
-                botaoWhatsApp.title = 'Enviar parabéns no WhatsApp';
+                botaoWhatsApp.setAttribute('aria-label', `Enviar parabéns para ${aniversario.nome} no WhatsApp`);
                 botaoWhatsApp.target = '_blank';
-                botaoWhatsApp.innerHTML = '<i class="bi bi-whatsapp me-1"></i>Parabéns';
+                botaoWhatsApp.rel = 'noopener noreferrer';
+                botaoWhatsApp.textContent = 'Parabéns';
+                definirLinkWhatsAppIndisponivel(botaoWhatsApp);
 
                 DadosAplicacao.obterLinkWhatsApp(aniversario.id).then(resultado => {
-                    botaoWhatsApp.href = resultado.link;
-                }).catch(() => {
-                    botaoWhatsApp.href = '#';
+                    if (versaoAtual === versaoRenderizacao && botaoWhatsApp.isConnected) {
+                        definirLinkWhatsAppDisponivel(botaoWhatsApp, resultado.link);
+                    }
+                }).catch(erroCapturado => {
+                    if (versaoAtual !== versaoRenderizacao || !botaoWhatsApp.isConnected) return;
+                    botaoWhatsApp.title = `Não foi possível preparar o link: ${erroCapturado.message}`;
+                    statusLinks.textContent = `Não foi possível preparar um link do WhatsApp para ${aniversario.nome}. ${erroCapturado.message}`;
                 });
 
                 colAcao.appendChild(botaoWhatsApp);
             } else {
-                colAcao.innerHTML = '<span class="text-muted small">Sem telefone</span>';
+                const semTelefone = document.createElement('span');
+                semTelefone.className = 'text-muted small';
+                semTelefone.textContent = 'Sem telefone';
+                colAcao.appendChild(semTelefone);
             }
 
             linha.append(colNome, colData, colIdade, colDias, colEquipe, colAcao);
@@ -208,12 +245,13 @@ document.addEventListener('DOMContentLoaded', () => {
         if (eventoDisparado.target.closest('#dash-btn-disparar-alertas')) {
             const btn = eventoDisparado.target.closest('#dash-btn-disparar-alertas');
             btn.disabled = true;
+            atualizarStatusAcao('Executando a rotina de notificações...');
             try {
                 const resultado = await DadosAplicacao.dispararRotinaAlertas();
-                alert(`Serviço de Notificações executado!\nTotal de alertas disparados: ${resultado.totalAlertasDisparados}`);
+                atualizarStatusAcao(`Rotina concluída. Total de alertas disparados: ${resultado.totalAlertasDisparados}.`);
                 renderizarDashboard();
             } catch (erroCapturado) {
-                alert(erroCapturado.message);
+                atualizarStatusAcao(erroCapturado.message, true);
             } finally {
                 btn.disabled = false;
             }
@@ -223,8 +261,9 @@ document.addEventListener('DOMContentLoaded', () => {
         if (eventoDisparado.target.closest('#dash-btn-exportar-ics')) {
             try {
                 await DadosAplicacao.baixarICS();
+                atualizarStatusAcao('Agenda exportada com sucesso.');
             } catch (erroCapturado) {
-                alert(erroCapturado.message);
+                atualizarStatusAcao(erroCapturado.message, true);
             }
         }
     });

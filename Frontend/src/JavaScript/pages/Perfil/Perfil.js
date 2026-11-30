@@ -83,13 +83,27 @@ document.addEventListener('DOMContentLoaded', () => {
             usuarios.forEach(conta => {
                 const linha = document.createElement('tr');
                 const nome = document.createElement('td');
-                nome.textContent = conta.nome;
+                const campoNome = document.createElement('input');
+                campoNome.type = 'text';
+                campoNome.className = 'form-control form-control-sm';
+                campoNome.maxLength = 200;
+                campoNome.value = conta.nome;
+                campoNome.setAttribute('aria-label', `Nome de ${conta.nome}`);
+                campoNome.dataset.campoConta = 'nome';
+                nome.appendChild(campoNome);
                 const email = document.createElement('td');
-                email.textContent = conta.email;
+                const campoEmail = document.createElement('input');
+                campoEmail.type = 'email';
+                campoEmail.className = 'form-control form-control-sm';
+                campoEmail.maxLength = 50;
+                campoEmail.value = conta.email;
+                campoEmail.setAttribute('aria-label', `E-mail de ${conta.nome}`);
+                campoEmail.dataset.campoConta = 'email';
+                email.appendChild(campoEmail);
                 const papel = document.createElement('td');
                 const seletor = document.createElement('select');
                 seletor.className = 'form-select form-select-sm';
-                seletor.dataset.usuarioId = conta.id;
+                seletor.dataset.campoConta = 'ator';
                 papeis.forEach(ator => {
                     const opcao = document.createElement('option');
                     opcao.value = ator.id;
@@ -106,20 +120,29 @@ document.addEventListener('DOMContentLoaded', () => {
                 campoEquipe.maxLength = 100;
                 campoEquipe.placeholder = 'Ex.: Engenharia';
                 campoEquipe.value = conta.departamento || '';
-                campoEquipe.dataset.departamentoId = conta.id;
-                campoEquipe.disabled = String(conta.id) === String(usuario.id);
+                campoEquipe.dataset.campoConta = 'departamento';
                 equipe.appendChild(campoEquipe);
                 const acao = document.createElement('td');
                 acao.className = 'text-end';
-                if (seletor.disabled) {
+                const contaAtual = String(conta.id) === String(usuario.id);
+                [campoNome, campoEmail, seletor, campoEquipe].forEach(campo => {
+                    campo.disabled = contaAtual;
+                });
+                if (contaAtual) {
                     acao.textContent = 'Conta atual';
                 } else {
                     const salvar = document.createElement('button');
                     salvar.type = 'button';
-                    salvar.className = 'btn btn-sm btn-outline-primary btn-salvar-ator';
+                    salvar.className = 'btn btn-sm btn-outline-primary btn-salvar-conta me-1';
                     salvar.dataset.usuarioId = conta.id;
                     salvar.textContent = 'Salvar';
-                    acao.appendChild(salvar);
+                    const excluir = document.createElement('button');
+                    excluir.type = 'button';
+                    excluir.className = 'btn btn-sm btn-outline-danger btn-excluir-conta';
+                    excluir.dataset.usuarioId = conta.id;
+                    excluir.dataset.usuarioNome = conta.nome;
+                    excluir.textContent = 'Excluir';
+                    acao.append(salvar, excluir);
                 }
                 linha.append(nome, email, papel, equipe, acao);
                 corpoTabela.appendChild(linha);
@@ -219,20 +242,39 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     document.addEventListener('click', async eventoDisparado => {
-        const botaoAtual = eventoDisparado.target.closest('.btn-salvar-ator');
+        const botaoAtual = eventoDisparado.target.closest('.btn-salvar-conta, .btn-excluir-conta');
         if (!botaoAtual) return;
-        const seletor = document.querySelector(`select[data-usuario-id="${botaoAtual.dataset.usuarioId}"]`);
-        const equipe = document.querySelector(`input[data-departamento-id="${botaoAtual.dataset.usuarioId}"]`);
         const erro = document.getElementById('gestao-contas-erro');
         const sucesso = document.getElementById('gestao-contas-sucesso');
         erro.hidden = true;
         sucesso.hidden = true;
+        if (botaoAtual.classList.contains('btn-excluir-conta')
+            && !window.confirm(`Excluir permanentemente a conta de ${botaoAtual.dataset.usuarioNome}, incluindo suas preferências, notas e atividades?`)) {
+            return;
+        }
+
+        const linha = botaoAtual.closest('tr');
         botaoAtual.disabled = true;
         try {
-            await DadosAplicacao.atualizarAtorUsuario(botaoAtual.dataset.usuarioId, seletor.value, equipe.value.trim());
-            sucesso.textContent = seletor.value === 'Gestor' && !equipe.value.trim()
-                ? 'Papel atualizado. Defina uma equipe para liberar o acesso aos dados do gestor.'
-                : 'Responsabilidade atualizada.';
+            if (botaoAtual.classList.contains('btn-excluir-conta')) {
+                await DadosAplicacao.excluirUsuario(botaoAtual.dataset.usuarioId);
+                await renderizarGestaoContas(DadosAplicacao.getUsuario());
+                sucesso.textContent = 'Conta e dados associados excluídos permanentemente.';
+            } else {
+                const obterCampo = campo => linha.querySelector(`[data-campo-conta="${campo}"]`);
+                const ator = obterCampo('ator').value;
+                const departamento = obterCampo('departamento').value.trim();
+                await DadosAplicacao.editarUsuario(botaoAtual.dataset.usuarioId, {
+                    nome: obterCampo('nome').value.trim(),
+                    email: obterCampo('email').value.trim(),
+                    ator,
+                    departamento
+                });
+                await renderizarGestaoContas(DadosAplicacao.getUsuario());
+                sucesso.textContent = ator === 'Gestor' && !departamento
+                    ? 'Conta atualizada. Defina uma equipe para liberar o acesso aos dados do gestor.'
+                    : 'Conta atualizada.';
+            }
             sucesso.hidden = false;
         } catch (erroCapturado) {
             erro.textContent = erroCapturado.message;

@@ -18,19 +18,23 @@
      BARRA DE BUSCA E FILTROS AVANÇADOS (Caso de Uso 9)
      ============================================ -->
 <div class="fragment-card mb-4 p-3">
+    <p id="aniversarios-feedback" class="small mb-2" role="status" aria-live="polite" aria-atomic="true"></p>
     <div class="row g-2 align-items-center">
         <div class="col-lg-3 col-md-6">
             <div class="input-group input-group-sm">
                 <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+                <label class="visually-hidden" for="filtro-termo">Buscar por nome ou e-mail</label>
                 <input type="text" id="filtro-termo" class="form-control border-start-0" placeholder="Buscar por nome ou e-mail...">
             </div>
         </div>
         <div class="col-lg-2 col-md-3 col-6">
+            <label class="visually-hidden" for="filtro-equipe">Filtrar por equipe</label>
             <select id="filtro-equipe" class="form-select form-select-sm">
                 <option value="">Todas as Equipes</option>
             </select>
         </div>
         <div class="col-lg-2 col-md-3 col-6">
+            <label class="visually-hidden" for="filtro-tipo">Filtrar por tipo de pessoa</label>
             <select id="filtro-tipo" class="form-select form-select-sm">
                 <option value="">Todos os Tipos</option>
                 <option value="Colaborador">Colaborador</option>
@@ -43,6 +47,7 @@
             </select>
         </div>
         <div class="col-lg-2 col-md-4 col-6">
+            <label class="visually-hidden" for="filtro-mes">Filtrar por mês de aniversário</label>
             <select id="filtro-mes" class="form-select form-select-sm">
                 <option value="">Todos os Meses</option>
                 <option value="1">01 - Janeiro</option>
@@ -63,7 +68,7 @@
             <button type="button" class="btn btn-outline-secondary btn-sm" id="btn-limpar-filtros">
                 <i class="bi bi-arrow-counterclockwise me-1"></i>Limpar
             </button>
-            <span class="badge bg-light text-dark border align-self-center px-2 py-1" id="contagem-filtrados">
+            <span class="badge bg-light text-dark border align-self-center px-2 py-1" id="contagem-filtrados" role="status" aria-live="polite" aria-atomic="true">
                 0 pessoas
             </span>
         </div>
@@ -75,14 +80,14 @@
      ============================================ -->
 <div class="fragment-card">
     <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0" id="tabela-aniversarios">
+        <table class="table table-hover align-middle mb-0" id="tabela-aniversarios" aria-label="Lista de pessoas e aniversários">
             <thead>
                 <tr>
-                    <th class="aniversarios-table-header">Nome & Cargo</th>
-                    <th class="aniversarios-table-header">Nascimento / Idade</th>
-                    <th class="aniversarios-table-header">Equipe & Tipo</th>
-                    <th class="aniversarios-table-header">Preferências & Consentimento</th>
-                    <th class="aniversarios-table-header text-end">Ações</th>
+                    <th scope="col" class="aniversarios-table-header">Nome & Cargo</th>
+                    <th scope="col" class="aniversarios-table-header">Nascimento / Idade</th>
+                    <th scope="col" class="aniversarios-table-header">Equipe & Tipo</th>
+                    <th scope="col" class="aniversarios-table-header">Preferências & Consentimento</th>
+                    <th scope="col" class="aniversarios-table-header text-end">Ações</th>
                 </tr>
             </thead>
             <tbody id="aniversarios-tbody">
@@ -91,7 +96,7 @@
         </table>
     </div>
 
-    <div id="aniversarios-vazio" class="text-center text-muted py-5" style="display: none;">
+    <div id="aniversarios-vazio" class="text-center text-muted py-5" style="display: none;" role="status" aria-live="polite">
         <i class="bi bi-gift" style="font-size: 2.5rem; display: block; margin-bottom: 10px;"></i>
         Nenhuma pessoa encontrada com os filtros selecionados.<br>
         <small>Clique em "Cadastrar Pessoa" ou limpe os filtros.</small>
@@ -101,7 +106,7 @@
 <!-- ============================================
      MODAL DE CADASTRO / EDIÇÃO DE PESSOA (Casos de Uso 1, 2, 3)
      ============================================ -->
-<div class="modal fade" id="modal-aniversario" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="modal-aniversario" tabindex="-1" aria-hidden="true" aria-labelledby="aniv-form-title">
     <div class="modal-dialog modal-dialog-centered aniv-modal-dialog">
         <div class="modal-content aniv-modal-content">
             <button type="button" class="btn-close aniv-modal-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
@@ -143,8 +148,8 @@
 
                     <h6 class="aniv-section-title">2. Vínculo e equipe</h6>
 
-                    <div class="mb-3">
-                        <label class="aniv-modal-label d-block">Tipo / Classificação *</label>
+                    <fieldset class="mb-3 border-0 p-0">
+                        <legend class="aniv-modal-label">Tipo / Classificação *</legend>
                         <div class="aniv-modal-grupos" id="aniv-modal-grupos">
                             <input type="radio" name="aniv-grupo-radio" id="grupo-colaborador" value="Colaborador" data-tipo-id="1" class="aniv-grupo-input" checked>
                             <label for="grupo-colaborador" class="aniv-grupo-pill">💼 Colaborador</label>
@@ -161,7 +166,7 @@
                             <input type="radio" name="aniv-grupo-radio" id="grupo-amigos" value="Amigos" data-tipo-id="5" class="aniv-grupo-input">
                             <label for="grupo-amigos" class="aniv-grupo-pill">🤝 Amigos</label>
                         </div>
-                    </div>
+                    </fieldset>
 
                     <div class="row g-2 mb-3">
                         <div class="col-md-6">
@@ -231,11 +236,11 @@
     </div>
 </div>
 
-<div class="modal fade" id="modal-preferencias-proprias" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="modal-preferencias-proprias" tabindex="-1" aria-hidden="true" aria-labelledby="pref-modal-title">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow">
             <div class="modal-header">
-                <h5 class="modal-title"><i class="bi bi-heart me-2"></i>Minhas preferências de celebração</h5>
+                <h5 class="modal-title" id="pref-modal-title"><i class="bi bi-heart me-2"></i>Minhas preferências de celebração</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
             </div>
             <form id="form-preferencias-proprias">
@@ -283,7 +288,7 @@
 <!-- ============================================
      MODAL DE ENVIAR MENSAGEM (Caso de Uso 7)
      ============================================ -->
-<div class="modal fade" id="modal-enviar-mensagem" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="modal-enviar-mensagem" tabindex="-1" aria-hidden="true" aria-labelledby="msg-modal-title">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow">
             <div class="modal-header text-white aniv-modal-header-message">
@@ -302,18 +307,20 @@
                     <label for="msg-texto" class="form-label small fw-semibold text-muted">Mensagem Comemorativa</label>
                     <textarea id="msg-texto" class="form-control" rows="5" placeholder="Escreva a mensagem..."></textarea>
                 </div>
+                <p id="msg-template-status" class="small text-muted mb-3" role="status" aria-live="polite"></p>
 
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <span class="small text-muted">Disparar via:</span>
                     <div class="btn-group btn-group-sm">
-                        <a href="#" target="_blank" class="btn btn-success" id="btn-abrir-whatsapp">
+                    <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-success" id="btn-abrir-whatsapp" aria-disabled="true" tabindex="-1">
                             <i class="bi bi-whatsapp me-1"></i> WhatsApp
                         </a>
-                        <a href="#" class="btn btn-primary" id="btn-abrir-email">
+                        <a href="#" class="btn btn-primary" id="btn-abrir-email" aria-disabled="true" tabindex="-1">
                             <i class="bi bi-envelope me-1"></i> E-mail
                         </a>
                     </div>
                 </div>
+                <p id="msg-links-status" class="small text-muted mb-0" role="status" aria-live="polite" aria-atomic="true"></p>
             </div>
             <div class="modal-footer bg-light">
                 <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Fechar</button>
@@ -328,11 +335,11 @@
 <!-- ============================================
      MODAL DE PLANEJAR AÇÃO COMEMORATIVA (Caso de Uso 8)
      ============================================ -->
-<div class="modal fade" id="modal-planejar-acao" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="modal-planejar-acao" tabindex="-1" aria-hidden="true" aria-labelledby="acao-modal-title">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow">
             <div class="modal-header text-white aniv-modal-header-action">
-                <h5 class="modal-title"><i class="bi bi-gift-fill me-2"></i>Planejar Ação Comemorativa</h5>
+                <h5 class="modal-title" id="acao-modal-title"><i class="bi bi-gift-fill me-2"></i>Planejar Ação Comemorativa</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button>
             </div>
             <form id="form-planejar-acao">
@@ -389,11 +396,11 @@
 <!-- ============================================
      MODAL DE CONFIGURAR ALERTA (Caso de Uso 4)
      ============================================ -->
-<div class="modal fade" id="modal-configurar-alerta" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="modal-configurar-alerta" tabindex="-1" aria-hidden="true" aria-labelledby="alerta-modal-title">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow">
             <div class="modal-header bg-dark text-white">
-                <h5 class="modal-title"><i class="bi bi-bell-fill me-2 text-warning"></i>Configurar Alertas</h5>
+                <h5 class="modal-title" id="alerta-modal-title"><i class="bi bi-bell-fill me-2 text-warning"></i>Configurar Alertas</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button>
             </div>
             <form id="form-configurar-alerta">

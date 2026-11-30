@@ -11,6 +11,8 @@
     </div>
 </div>
 
+<p id="acoes-status" class="small mb-3" role="status" aria-live="polite" aria-atomic="true"></p>
+
 <!-- Stat Cards de Ações -->
 <div class="row g-3 mb-4">
     <div class="col-md-3 col-6">
@@ -42,12 +44,12 @@
 <!-- Abas: Planejamento vs Histórico -->
 <ul class="nav nav-tabs mb-4" id="acoes-tab" role="tablist">
     <li class="nav-item" role="presentation">
-        <button class="nav-link active fw-semibold" id="tab-planejadas-btn" data-bs-toggle="tab" data-bs-target="#tab-planejadas" type="button" role="tab">
+        <button class="nav-link active fw-semibold" id="tab-planejadas-btn" data-bs-toggle="tab" data-bs-target="#tab-planejadas" type="button" role="tab" aria-controls="tab-planejadas" aria-selected="true">
             <i class="bi bi-gift-fill me-2"></i>Ações Planejadas
         </button>
     </li>
     <li class="nav-item" role="presentation">
-        <button class="nav-link fw-semibold" id="tab-historico-btn" data-bs-toggle="tab" data-bs-target="#tab-historico" type="button" role="tab">
+        <button class="nav-link fw-semibold" id="tab-historico-btn" data-bs-toggle="tab" data-bs-target="#tab-historico" type="button" role="tab" aria-controls="tab-historico" aria-selected="false">
             <i class="bi bi-clock-history me-2"></i>Histórico Geral de Celebrações
         </button>
     </li>
@@ -55,10 +57,11 @@
 
 <div class="tab-content" id="acoes-tab-content">
     <!-- ABA 1: Ações Comemorativas Planejadas (Caso de Uso 8) -->
-    <div class="tab-pane fade show active" id="tab-planejadas" role="tabpanel">
+    <div class="tab-pane fade show active" id="tab-planejadas" role="tabpanel" aria-labelledby="tab-planejadas-btn" tabindex="0">
         <div class="fragment-card">
             <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
                 <h5 class="mb-0"><i class="bi bi-list-task me-2"></i>Ações Comemorativas em Andamento e Planejadas</h5>
+                <label class="visually-hidden" for="filtro-status-acoes">Filtrar ações por status</label>
                 <select id="filtro-status-acoes" class="form-select form-select-sm acoes-filtros" style="width: auto;">
                     <option value="">Todos os Status</option>
                     <option value="Planejada">Planejada</option>
@@ -71,14 +74,14 @@
                 <table class="table table-hover align-middle mb-0 acoes-tabela" id="tabela-acoes-comemorativas">
                     <thead>
                         <tr>
-                            <th>Aniversariante</th>
-                            <th>Tipo de Ação</th>
-                            <th>Descrição / Detalhes</th>
-                            <th>Data Planejada</th>
-                            <th>Responsável</th>
-                            <th>Orçamento</th>
-                            <th>Status</th>
-                            <th class="text-end">Atualizar Status</th>
+                            <th scope="col">Aniversariante</th>
+                            <th scope="col">Tipo de Ação</th>
+                            <th scope="col">Descrição / Detalhes</th>
+                            <th scope="col">Data Planejada</th>
+                            <th scope="col">Responsável</th>
+                            <th scope="col">Orçamento</th>
+                            <th scope="col">Status</th>
+                            <th scope="col" class="text-end">Atualizar Status</th>
                         </tr>
                     </thead>
                     <tbody id="acoes-tbody">
@@ -87,7 +90,7 @@
                 </table>
             </div>
 
-            <div id="acoes-vazio" class="text-center text-muted py-5" style="display: none;">
+            <div id="acoes-vazio" class="text-center text-muted py-5" style="display: none;" role="status" aria-live="polite">
                 <i class="bi bi-gift" style="font-size: 2.5rem; display: block; margin-bottom: 10px;"></i>
                 Nenhuma ação comemorativa planejada ainda.<br>
                 <small>Clique em "Planejar Nova Ação" para adicionar brindes, cartões ou eventos.</small>
@@ -96,11 +99,12 @@
     </div>
 
     <!-- ABA 2: Histórico de Ações Comemorativas (Caso de Uso 10) -->
-    <div class="tab-pane fade" id="tab-historico" role="tabpanel">
+    <div class="tab-pane fade" id="tab-historico" role="tabpanel" aria-labelledby="tab-historico-btn" tabindex="0">
         <div class="fragment-card">
             <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3 gap-2">
                 <h5 class="mb-0"><i class="bi bi-journal-bookmark me-2"></i>Histórico Completo de Ações & Notificações</h5>
                 <div class="d-flex gap-2">
+                    <label class="visually-hidden" for="filtro-hist-tipo">Filtrar histórico por tipo</label>
                     <select id="filtro-hist-tipo" class="form-select form-select-sm" style="width: auto;">
                         <option value="">Todos os Tipos de Registro</option>
                         <option value="1">Alertas Configurados</option>
@@ -108,8 +112,8 @@
                         <option value="3">Mensagens Enviadas</option>
                         <option value="4">Ações Comemorativas</option>
                     </select>
-                    <button class="btn btn-outline-secondary btn-sm" id="btn-recarregar-historico" title="Recarregar histórico">
-                        <i class="bi bi-arrow-clockwise"></i>
+                    <button type="button" class="btn btn-outline-secondary btn-sm" id="btn-recarregar-historico" aria-label="Recarregar histórico">
+                        <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
                     </button>
                 </div>
             </div>
@@ -118,12 +122,12 @@
                 <table class="table table-hover align-middle mb-0 acoes-tabela" id="tabela-historico">
                     <thead>
                         <tr>
-                            <th>Data & Hora</th>
-                            <th>Tipo</th>
-                            <th>Pessoa / Destinatário</th>
-                            <th>Descrição do Registro</th>
-                            <th>Observações / Canais</th>
-                            <th>Ator / Responsável</th>
+                            <th scope="col">Data & Hora</th>
+                            <th scope="col">Tipo</th>
+                            <th scope="col">Pessoa / Destinatário</th>
+                            <th scope="col">Descrição do Registro</th>
+                            <th scope="col">Observações / Canais</th>
+                            <th scope="col">Ator / Responsável</th>
                         </tr>
                     </thead>
                     <tbody id="historico-tbody">
@@ -132,7 +136,7 @@
                 </table>
             </div>
 
-            <div id="historico-vazio" class="text-center text-muted py-5" style="display: none;">
+            <div id="historico-vazio" class="text-center text-muted py-5" style="display: none;" role="status" aria-live="polite">
                 <i class="bi bi-clock-history" style="font-size: 2.5rem; display: block; margin-bottom: 10px;"></i>
                 Nenhum registro no histórico com os filtros selecionados.
             </div>
@@ -141,11 +145,11 @@
 </div>
 
 <!-- Modal: Criar Ação Comemorativa -->
-<div class="modal fade" id="modal-nova-acao-comemorativa" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="modal-nova-acao-comemorativa" tabindex="-1" aria-hidden="true" aria-labelledby="acao-direta-modal-title">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow">
             <div class="modal-header text-white">
-                <h5 class="modal-title"><i class="bi bi-stars me-2"></i>Planejar Ação Comemorativa</h5>
+                <h5 class="modal-title" id="acao-direta-modal-title"><i class="bi bi-stars me-2"></i>Planejar Ação Comemorativa</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button>
             </div>
             <form id="form-criar-acao-direta">

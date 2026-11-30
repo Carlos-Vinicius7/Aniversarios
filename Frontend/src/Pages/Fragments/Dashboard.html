@@ -53,12 +53,14 @@
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3 gap-2">
         <h5 class="mb-0"><i class="bi bi-cake2 me-2 dashboard-icon-title"></i>Próximos Aniversários</h5>
         <div class="d-flex gap-2 align-items-center flex-wrap">
+            <label class="visually-hidden" for="dash-filtro-periodo">Filtrar próximos aniversários por período</label>
             <select class="form-select form-select-sm" id="dash-filtro-periodo" style="width: auto;">
                 <option value="7">Próximos 7 dias</option>
                 <option value="15">Próximos 15 dias</option>
                 <option value="30" selected>Próximos 30 dias</option>
                 <option value="60">Próximos 60 dias</option>
             </select>
+            <label class="visually-hidden" for="dash-filtro-equipe">Filtrar próximos aniversários por equipe</label>
             <select class="form-select form-select-sm" id="dash-filtro-equipe" style="width: auto;">
                 <option value="">Todas as Equipes</option>
             </select>
@@ -66,15 +68,15 @@
     </div>
 
     <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0" id="tabela-dash-proximos">
+        <table class="table table-hover align-middle mb-0" id="tabela-dash-proximos" aria-label="Próximos aniversários">
             <thead>
                 <tr>
-                    <th class="dashboard-table-header">Nome & Função</th>
-                    <th class="dashboard-table-header">Data</th>
-                    <th class="dashboard-table-header">Idade</th>
-                    <th class="dashboard-table-header">Contagem Regressiva</th>
-                    <th class="dashboard-table-header">Equipe / Tipo</th>
-                    <th class="dashboard-table-header text-end">Comemoração Rápida</th>
+                    <th scope="col" class="dashboard-table-header">Nome & Função</th>
+                    <th scope="col" class="dashboard-table-header">Data</th>
+                    <th scope="col" class="dashboard-table-header">Idade</th>
+                    <th scope="col" class="dashboard-table-header">Contagem Regressiva</th>
+                    <th scope="col" class="dashboard-table-header">Equipe / Tipo</th>
+                    <th scope="col" class="dashboard-table-header text-end">Comemoração Rápida</th>
                 </tr>
             </thead>
             <tbody id="dashboard-proximos-tbody">
@@ -82,10 +84,11 @@
             </tbody>
         </table>
     </div>
-    <div id="dashboard-proximos-vazio" class="text-center text-muted py-4" style="display: none;">
+    <div id="dashboard-proximos-vazio" class="text-center text-muted py-4" style="display: none;" role="status" aria-live="polite">
         <i class="bi bi-gift" style="font-size: 2rem; display: block; margin-bottom: 8px;"></i>
         Nenhum aniversário nos próximos dias para os filtros selecionados.
     </div>
+    <p id="dash-links-status" class="small text-muted mb-0" role="status" aria-live="polite"></p>
 </div>
 
 <!-- ============================================
@@ -103,6 +106,7 @@
                 Nenhum alerta recente disparado.
             </div>
         </div>
+        <p id="dash-action-status" class="small mt-3 mb-0" role="status" aria-live="polite" aria-atomic="true"></p>
     </div>
 
     <div class="col-lg-6">

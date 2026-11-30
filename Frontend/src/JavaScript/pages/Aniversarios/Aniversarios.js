@@ -1,4 +1,7 @@
 document.addEventListener('DOMContentLoaded', () => {
+    let temporizadorAtualizacaoLinks;
+    let versaoAtualizacaoLinks = 0;
+    let versaoTemplateMensagem = 0;
     let filtroAtual = {
         termo: '',
         equipe: '',
@@ -6,13 +9,84 @@ document.addEventListener('DOMContentLoaded', () => {
         mes: ''
     };
 
+    function publicarFeedback(mensagem, ehErro = false) {
+        const feedback = document.getElementById('aniversarios-feedback');
+        if (!feedback) return;
+        feedback.textContent = mensagem;
+        feedback.classList.toggle('text-danger', ehErro);
+        feedback.classList.toggle('text-success', !ehErro && Boolean(mensagem));
+        feedback.setAttribute('role', ehErro ? 'alert' : 'status');
+        feedback.setAttribute('aria-live', ehErro ? 'assertive' : 'polite');
+    }
+
+    function criarIconeBootstrap(nomeIcone) {
+        const icone = document.createElement('i');
+        icone.className = `bi ${nomeIcone}`;
+        icone.setAttribute('aria-hidden', 'true');
+        return icone;
+    }
+
+    function definirLinkDisponivel(link, endereco) {
+        link.href = endereco;
+        link.removeAttribute('aria-disabled');
+        link.removeAttribute('tabindex');
+        link.classList.remove('disabled');
+    }
+
+    function definirLinkIndisponivel(link) {
+        link.removeAttribute('href');
+        link.setAttribute('aria-disabled', 'true');
+        link.tabIndex = -1;
+        link.classList.add('disabled');
+    }
+
+    function atualizarLinksMensagem(identificadorPessoa, mensagem) {
+        const botaoWhatsApp = document.getElementById('btn-abrir-whatsapp');
+        const botaoEmail = document.getElementById('btn-abrir-email');
+        const statusLinks = document.getElementById('msg-links-status');
+        const versaoAtual = ++versaoAtualizacaoLinks;
+
+        clearTimeout(temporizadorAtualizacaoLinks);
+        definirLinkIndisponivel(botaoWhatsApp);
+        definirLinkIndisponivel(botaoEmail);
+        statusLinks.textContent = 'Preparando links...';
+
+        temporizadorAtualizacaoLinks = setTimeout(async () => {
+            const resultados = await Promise.allSettled([
+                DadosAplicacao.obterLinkWhatsApp(identificadorPessoa, mensagem),
+                DadosAplicacao.obterLinkEmail(identificadorPessoa, 'Feliz Aniversário! 🎉', mensagem)
+            ]);
+            if (versaoAtual !== versaoAtualizacaoLinks) return;
+
+            const falhas = [];
+            [
+                { elemento: botaoWhatsApp, resultado: resultados[0], canal: 'WhatsApp' },
+                { elemento: botaoEmail, resultado: resultados[1], canal: 'E-mail' }
+            ].forEach(({ elemento, resultado, canal }) => {
+                if (resultado.status === 'fulfilled') {
+                    definirLinkDisponivel(elemento, resultado.value.link);
+                    return;
+                }
+
+                const motivo = resultado.reason instanceof Error
+                    ? resultado.reason.message
+                    : 'Tente novamente.';
+                falhas.push(`${canal}: ${motivo}`);
+            });
+
+            statusLinks.textContent = falhas.length
+                ? `Não foi possível preparar ${falhas.join('; ')}`
+                : 'Links prontos para abrir.';
+        }, 300);
+    }
+
     function preencherFiltroEquipes() {
         const selectEquipe = document.getElementById('filtro-equipe');
         if (!selectEquipe) return;
 
         const valorAtual = selectEquipe.value;
         const pessoas = DadosAplicacao.getAniversarios();
-        const equipes = Array.from(new Set(pessoas.map(elementoParagrafo => elementoParagrafo.departamento).filter(Boolean))).sort();
+        const equipes = Array.from(new Set(pessoas.map(pessoa => pessoa.departamento).filter(Boolean))).sort();
 
         selectEquipe.replaceChildren();
         const optTodas = document.createElement('option');
@@ -128,10 +202,14 @@ document.addEventListener('DOMContentLoaded', () => {
             const badgeConsentimento = document.createElement('span');
             if (item.consentimento) {
                 badgeConsentimento.className = 'badge bg-success-subtle text-success border border-success-subtle me-1';
-                badgeConsentimento.innerHTML = `<i class="bi bi-check-circle me-1"></i>${item.canalPreferido}`;
+                const iconeConsentimento = criarIconeBootstrap('bi-check-circle');
+                iconeConsentimento.classList.add('me-1');
+                badgeConsentimento.append(iconeConsentimento, document.createTextNode(item.canalPreferido));
             } else {
                 badgeConsentimento.className = 'badge bg-secondary-subtle text-secondary border';
-                badgeConsentimento.innerHTML = '<i class="bi bi-x-circle me-1"></i>Sem celebração';
+                const iconeSemCelebracao = criarIconeBootstrap('bi-x-circle');
+                iconeSemCelebracao.classList.add('me-1');
+                badgeConsentimento.append(iconeSemCelebracao, document.createTextNode('Sem celebração'));
             }
 
             const antecedenciaTexto = document.createElement('div');
@@ -151,7 +229,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 btnPreferencias.className = 'btn btn-sm btn-outline-primary btn-pref-aniv';
                 btnPreferencias.dataset.id = item.id;
                 btnPreferencias.title = 'Alterar minhas preferências de celebração';
-                btnPreferencias.innerHTML = '<i class="bi bi-heart"></i>';
+                btnPreferencias.setAttribute('aria-label', `${btnPreferencias.title} de ${item.nome}`);
+                btnPreferencias.appendChild(criarIconeBootstrap('bi-heart'));
                 colAcoes.appendChild(btnPreferencias);
             } else if (['Administrador', 'RH', 'Gestor'].includes(ator)) {
                 const criarBotao = (classe, titulo, icone, variante = 'outline-secondary') => {
@@ -159,7 +238,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     botaoAtual.className = `btn btn-sm btn-${variante} me-1 ${classe}`;
                     botaoAtual.dataset.id = item.id;
                     botaoAtual.title = titulo;
-                    botaoAtual.innerHTML = `<i class="bi ${icone}"></i>`;
+                    botaoAtual.setAttribute('aria-label', `${titulo} para ${item.nome}`);
+                    botaoAtual.appendChild(criarIconeBootstrap(icone));
                     return botaoAtual;
                 };
                 colAcoes.append(
@@ -282,7 +362,7 @@ document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('pref-dias').value = String(pessoaAtual.diasAntecedencia ?? 3);
             document.getElementById('pref-observacoes').value = pessoaAtual.observacoesCelebracao || '';
             document.getElementById('pref-erro').hidden = true;
-            bootstrap.Modal.getOrCreateInstance(document.getElementById('modal-preferencias-proprias')).show();
+            abrirModal('modal-preferencias-proprias');
             return;
         }
 
@@ -290,8 +370,9 @@ document.addEventListener('DOMContentLoaded', () => {
         if (eventoDisparado.target.closest('#btn-exportar-ics')) {
             try {
                 await DadosAplicacao.baixarICS();
+                publicarFeedback('Agenda exportada com sucesso.');
             } catch (erroCapturado) {
-                alert(erroCapturado.message);
+                publicarFeedback(erroCapturado.message, true);
             }
             return;
         }
@@ -308,14 +389,16 @@ document.addEventListener('DOMContentLoaded', () => {
             if (seletorTipo) seletorTipo.value = '';
             if (seletorMes) seletorMes.value = '';
             renderizarAniversarios();
+            publicarFeedback('Filtros limpos.');
             return;
         }
 
         // 3. Abrir Modal de Enviar Mensagem (Caso de Uso 7)
         const botaoMensagem = eventoDisparado.target.closest('.btn-msg-aniv');
         if (botaoMensagem) {
-            const pessoaAtual = DadosAplicacao.getAniversarios().find(elementoParagrafo => elementoParagrafo.id === botaoMensagem.dataset.id);
+            const pessoaAtual = DadosAplicacao.getAniversarios().find(pessoa => pessoa.id === botaoMensagem.dataset.id);
             if (!pessoaAtual) return;
+            const versaoAtual = ++versaoTemplateMensagem;
 
             document.getElementById('msg-pessoa-id').value = pessoaAtual.id;
             document.getElementById('msg-destinatario-nome').textContent = pessoaAtual.nome;
@@ -324,32 +407,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
             // Busca template dinâmico
             let templateTexto = '';
+            const statusTemplate = document.getElementById('msg-template-status');
+            statusTemplate.textContent = '';
             try {
                 const resultado = await DadosAplicacao.obterTemplateMensagem(pessoaAtual.id);
                 templateTexto = resultado.mensagem;
-            } catch {
+            } catch (erroCapturado) {
                 templateTexto = `Parabéns ${pessoaAtual.nome.split(' ')[0]}! Desejamos muitas felicidades e realizações em seu novo ciclo!`;
+                statusTemplate.textContent = `Não foi possível carregar o modelo personalizado. Um modelo padrão foi preenchido. ${erroCapturado.message}`;
             }
+            if (versaoAtual !== versaoTemplateMensagem
+                || document.getElementById('msg-pessoa-id').value !== pessoaAtual.id) return;
             document.getElementById('msg-texto').value = templateTexto;
 
-            // Prepara links diretos de WhatsApp e E-mail
-            const botaoWhatsApp = document.getElementById('btn-abrir-whatsapp');
-            const botaoEmail = document.getElementById('btn-abrir-email');
-
-            try {
-                const resultadoWhatsApp = await DadosAplicacao.obterLinkWhatsApp(pessoaAtual.id, templateTexto);
-                botaoWhatsApp.href = resultadoWhatsApp.link;
-                botaoWhatsApp.target = '_blank';
-            } catch {
-                botaoWhatsApp.href = '#';
-            }
-
-            try {
-                const resultadoEmail = await DadosAplicacao.obterLinkEmail(pessoaAtual.id, 'Feliz Aniversário! 🎉', templateTexto);
-                botaoEmail.href = resultadoEmail.link;
-            } catch {
-                botaoEmail.href = '#';
-            }
+            atualizarLinksMensagem(pessoaAtual.id, templateTexto);
 
             abrirModal('modal-enviar-mensagem');
             return;
@@ -369,9 +440,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     automatica: false
                 });
                 fecharModal('modal-enviar-mensagem');
-                alert('Mensagem gravada no Histórico de Ações Comemorativas com sucesso!');
+                publicarFeedback('Mensagem registrada no histórico de ações comemorativas.');
             } catch (erroCapturado) {
-                alert(erroCapturado.message);
+                publicarFeedback(erroCapturado.message, true);
             }
             return;
         }
@@ -379,7 +450,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // 4. Abrir Modal de Planejar Ação (Caso de Uso 8)
         const botaoAcao = eventoDisparado.target.closest('.btn-acao-aniv');
         if (botaoAcao) {
-            const pessoaAtual = DadosAplicacao.getAniversarios().find(elementoParagrafo => elementoParagrafo.id === botaoAcao.dataset.id);
+            const pessoaAtual = DadosAplicacao.getAniversarios().find(pessoa => pessoa.id === botaoAcao.dataset.id);
             if (!pessoaAtual) return;
 
             document.getElementById('acao-pessoa-id').value = pessoaAtual.id;
@@ -389,6 +460,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             // Sugere a data do próximo aniversário
             const hoje = new Date();
+            hoje.setHours(0, 0, 0, 0);
             const [ano, mes, dia] = pessoaAtual.dataNascimento.split('-').map(Number);
             let proxAno = hoje.getFullYear();
             let proxData = new Date(proxAno, mes - 1, dia);
@@ -403,7 +475,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // 5. Abrir Modal de Configurar Alerta (Caso de Uso 4)
         const botaoAlerta = eventoDisparado.target.closest('.btn-alerta-aniv');
         if (botaoAlerta) {
-            const pessoaAtual = DadosAplicacao.getAniversarios().find(elementoParagrafo => elementoParagrafo.id === botaoAlerta.dataset.id);
+            const pessoaAtual = DadosAplicacao.getAniversarios().find(pessoa => pessoa.id === botaoAlerta.dataset.id);
             if (!pessoaAtual) return;
 
             document.getElementById('alerta-pessoa-id').value = pessoaAtual.id;
@@ -417,7 +489,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // 6. Editar Aniversariante / Pessoa (Caso de Uso 2)
         const botaoEditar = eventoDisparado.target.closest('.btn-editar-aniv');
         if (botaoEditar) {
-            const pessoaAtual = DadosAplicacao.getAniversarios().find(elementoParagrafo => elementoParagrafo.id === botaoEditar.dataset.id);
+            const pessoaAtual = DadosAplicacao.getAniversarios().find(pessoa => pessoa.id === botaoEditar.dataset.id);
             if (!pessoaAtual) return;
 
             document.getElementById('aniv-id').value = pessoaAtual.id;
@@ -456,8 +528,9 @@ document.addEventListener('DOMContentLoaded', () => {
             try {
                 await DadosAplicacao.removerAniversario(botaoRemover.dataset.id);
                 renderizarAniversarios();
+                publicarFeedback('Cadastro removido.');
             } catch (erroCapturado) {
-                alert(erroCapturado.message);
+                publicarFeedback(erroCapturado.message, true);
             }
         }
     });
@@ -477,14 +550,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const identificadorPessoa = document.getElementById('msg-pessoa-id')?.value;
             const novoTexto = eventoDisparado.target.value;
             if (identificadorPessoa) {
-                DadosAplicacao.obterLinkWhatsApp(identificadorPessoa, novoTexto).then(resultado => {
-                    const botaoWhatsApp = document.getElementById('btn-abrir-whatsapp');
-                    if (botaoWhatsApp) botaoWhatsApp.href = resultado.link;
-                }).catch(() => {});
-                DadosAplicacao.obterLinkEmail(identificadorPessoa, 'Feliz Aniversário! 🎉', novoTexto).then(resultado => {
-                    const botaoEmail = document.getElementById('btn-abrir-email');
-                    if (botaoEmail) botaoEmail.href = resultado.link;
-                }).catch(() => {});
+                atualizarLinksMensagem(identificadorPessoa, novoTexto);
             }
         }
     });
@@ -534,6 +600,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 );
                 fecharModal('modal-preferencias-proprias');
                 renderizarAniversarios();
+                publicarFeedback('Preferências de celebração atualizadas.');
             } catch (erroCapturado) {
                 erro.textContent = erroCapturado.message;
                 erro.hidden = false;
@@ -590,8 +657,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
                 fecharModal('modal-aniversario');
                 renderizarAniversarios();
+                publicarFeedback(id ? 'Cadastro atualizado.' : 'Pessoa cadastrada.');
             } catch (erroCapturado) {
-                alert(erroCapturado.message);
+                publicarFeedback(erroCapturado.message, true);
             } finally {
                 botaoAtual.disabled = false;
             }
@@ -620,9 +688,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     orcamento
                 });
                 fecharModal('modal-planejar-acao');
-                alert('Ação comemorativa planejada com sucesso! Você pode acompanhá-la na aba "Ações & Histórico".');
+                publicarFeedback('Ação comemorativa planejada. Você pode acompanhá-la na aba "Ações & Histórico".');
             } catch (erroCapturado) {
-                alert(erroCapturado.message);
+                publicarFeedback(erroCapturado.message, true);
             } finally {
                 botaoAtual.disabled = false;
             }
@@ -648,10 +716,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     canais
                 });
                 fecharModal('modal-configurar-alerta');
-                alert('Configuração de alerta salva com sucesso!');
+                publicarFeedback('Configuração de alerta salva.');
                 renderizarAniversarios();
             } catch (erroCapturado) {
-                alert(erroCapturado.message);
+                publicarFeedback(erroCapturado.message, true);
             }
         }
     });
