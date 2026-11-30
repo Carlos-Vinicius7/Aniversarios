@@ -4,11 +4,11 @@ Sistema web para cadastrar pessoas e datas de aniversário, organizar celebraç�
 
 ## Situação da publicação
 
-- **Aplicação publicada:** ainda não há um endereço público de implantação confirmado.
-- **Link de publicação:** pendente. O sistema precisa ser hospedado em um ambiente que execute PHP e tenha acesso a MySQL; GitHub Pages, sozinho, não executa o backend PHP.
+- **Aplicação publicada:** [http://savir008.tecnologia.ws/](http://savir008.tecnologia.ws/).
+- **Acesso ao sistema:** [Abrir tela de login](http://savir008.tecnologia.ws/Frontend/src/Pages/Auth/login.html#entrar).
 - **Código-fonte:** [Carlos-Vinicius7/Aniversarios](https://github.com/Carlos-Vinicius7/Aniversarios).
 
-> O endereço do repositório é para consulta do código e não representa uma versão publicada e funcional do sistema. Atualize esta seção depois de concluir e testar a implantação.
+> A página inicial e a tela de login foram acessadas em 30/11/2026. A API respondeu com sessão não autenticada quando consultada sem credenciais; os fluxos internos, a persistência e o funcionamento após o login não foram validados nesta verificação. O endereço fornecido usa HTTP; recomenda-se habilitar HTTPS na hospedagem.
 
 ## Funcionalidades
 
@@ -185,4 +185,4 @@ O script `Backend/tests/test_connection.php` verifica a conexão ao banco config
 
 ## Link de publicação
 
-**Pendente de implantação e validação.** Quando o sistema estiver hospedado, substitua esta linha pelo endereço público da aplicação e confirme que login, API e persistência estão funcionando nesse endereço.
+[http://savir008.tecnologia.ws/](http://savir008.tecnologia.ws/) — página publicada. Para acessar o sistema, use a [tela de login](http://savir008.tecnologia.ws/Frontend/src/Pages/Auth/login.html#entrar).
