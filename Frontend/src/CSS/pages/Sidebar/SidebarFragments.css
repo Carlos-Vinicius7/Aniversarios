@@ -1,0 +1,78 @@
+/* ============================================
+   FRAGMENT CONTENT STYLES (general)
+   ============================================ */
+.fragment-header {
+    margin-bottom: 24px;
+}
+
+.fragment-header h1 {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--text-heading);
+    margin-bottom: 4px;
+}
+
+.fragment-header p {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+}
+
+.fragment-card {
+    background: var(--bg-surface);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 12px rgba(26, 11, 46, 0.05);
+    border: 1px solid var(--border-subtle);
+    transition: box-shadow 0.2s ease;
+}
+
+.fragment-card:hover {
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
+.fragment-card h5 {
+    font-weight: 600;
+    color: var(--text-heading);
+    margin-bottom: 12px;
+}
+
+.fragment-card p {
+    color: var(--text-body);
+    font-size: 0.9rem;
+    line-height: 1.6;
+}
+
+/* Stat card */
+.stat-card {
+    background: var(--bg-surface);
+    border-radius: 16px;
+    padding: 24px;
+    text-align: center;
+    box-shadow: 0 2px 12px rgba(26, 11, 46, 0.05);
+    border: 1px solid var(--border-subtle);
+    transition: all 0.2s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+}
+
+.stat-card .stat-icon {
+    font-size: 2rem;
+    color: var(--sidebar-accent-light);
+    margin-bottom: 12px;
+}
+
+.stat-card .stat-value {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text-heading);
+}
+
+.stat-card .stat-label {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-top: 4px;
+}

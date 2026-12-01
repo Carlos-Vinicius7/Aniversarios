@@ -116,7 +116,24 @@ document.addEventListener('DOMContentLoaded', () => {
             const respostaHttp = await fetch(caminhoFragmento, { signal: controladorRequisicao.signal });
             if (!respostaHttp.ok) throw new Error(`Erro ao carregar: ${respostaHttp.status}`);
 
-            const marcacaoHtml = await respostaHttp.text();
+            let marcacaoHtml = await respostaHttp.text();
+            if (caminhoFragmento.endsWith('/Aniversarios.html')) {
+                const arquivosModais = [
+                    'AniversariosModalPessoaPreferencias.html',
+                    'AniversariosModalMensagem.html',
+                    'AniversariosModalAcao.html',
+                    'AniversariosModalAlerta.html'
+                ];
+                const respostasModais = await Promise.all(arquivosModais.map(arquivo =>
+                    fetch(caminhoFragmento.replace(/Aniversarios\.html$/, arquivo), {
+                        signal: controladorRequisicao.signal
+                    })
+                ));
+                const respostaComErro = respostasModais.find(resposta => !resposta.ok);
+                if (respostaComErro) throw new Error(`Erro ao carregar: ${respostaComErro.status}`);
+                const marcacoesModais = await Promise.all(respostasModais.map(resposta => resposta.text()));
+                marcacaoHtml += marcacoesModais.join('\n');
+            }
             if (controladorFragmentoAtual !== controladorRequisicao) return;
             areaConteudo.innerHTML = marcacaoHtml;
             document.dispatchEvent(new CustomEvent('app:fragment-loaded', {

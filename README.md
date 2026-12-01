@@ -115,7 +115,7 @@ flowchart LR
     └── tests/                         # Testes de casos de uso e conexão
 ```
 
-O frontend é uma aplicação de página única: a navegação carrega fragmentos HTML sem recarregar a página. O módulo `Frontend/src/JavaScript/AppData.js` concentra as chamadas HTTP e o estado de dados do cliente. O backend recebe as rotas em `Backend/src/index.php`, valida sessão e permissões, encaminha operações para controladores e serviços e acessa dados por interfaces de repositório.
+O frontend é uma aplicação de página única: a navegação carrega fragmentos HTML sem recarregar a página. `Frontend/src/JavaScript/AppData.js` coordena o estado e as chamadas HTTP, com funcionalidades auxiliares separadas por domínio em módulos como datas, dashboard, notas, histórico e notificações. O backend recebe as rotas em `Backend/src/index.php`, valida sessão e permissões, encaminha operações para controladores e serviços e acessa dados por interfaces de repositório.
 
 Quando o banco não está configurado ou não pode ser acessado, o backend pode iniciar repositórios em memória com dados demonstrativos. **Esses dados não são persistidos** e algumas operações, como gerenciamento de contas, ficam indisponíveis. Para operação real, configure e teste o MySQL antes de cadastrar dados.
 

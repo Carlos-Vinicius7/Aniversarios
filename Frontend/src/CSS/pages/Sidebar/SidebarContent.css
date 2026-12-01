@@ -1,0 +1,46 @@
+/* ============================================
+   MAIN CONTENT AREA
+   ============================================ */
+.main-content {
+    flex: 1;
+    margin-left: var(--sidebar-width);
+    transition: margin-left var(--sidebar-transition);
+    min-height: 100vh;
+    padding: 30px;
+    background: var(--content-bg);
+}
+
+#sidebar.collapsed ~ .main-content {
+    margin-left: var(--sidebar-collapsed-width);
+}
+
+/* Content area */
+#content-area {
+    max-width: 1200px;
+    margin: 0 auto;
+    animation: fadeInContent 0.35s ease;
+}
+
+@keyframes fadeInContent {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Loading spinner */
+.content-loading {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 300px;
+}
+
+.content-loading .spinner-border {
+    color: var(--sidebar-accent);
+}
+

@@ -1,0 +1,60 @@
+@media (max-width: 991.98px) {
+    .conteudo-destaque {
+        grid-template-columns: 1fr;
+    }
+    .visual-destaque {
+        margin-top: 1.5rem;
+        padding-bottom: 28px;
+    }
+    .destaque-inicial h1 {
+        font-size: 2.9rem;
+    }
+    .grade-recursos {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 767.98px) {
+    .navegacao {
+        display: none;
+    }
+    .marca-site span {
+        display: none;
+    }
+    .destaque-inicial {
+        padding: 120px 0 80px;
+    }
+    .destaque-inicial h1 {
+        font-size: 2.3rem;
+    }
+    .texto-destaque p {
+        font-size: 1.05rem;
+    }
+    .secao {
+        padding: 64px 0;
+    }
+    .cabecalho-secao h2,
+    .chamada-final h2 {
+        font-size: 1.7rem;
+    }
+    .lista-etapas {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .grade-recursos {
+        grid-template-columns: 1fr;
+    }
+    .acoes-destaque .botao-grande {
+        flex: 1 1 100%;
+    }
+    .cartao-previa {
+        transform: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .botao, .cartao-recurso { transition: none; }
+}

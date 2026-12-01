@@ -1,0 +1,78 @@
+<!-- ============================================
+     MODAL DE CONFIGURAR ALERTA (Caso de Uso 4)
+     ============================================ -->
+<div class="modal fade" id="modal-configurar-alerta" tabindex="-1" aria-hidden="true" aria-labelledby="alerta-modal-title">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-dark text-white">
+                <h5 class="modal-title" id="alerta-modal-title"><i class="bi bi-bell-fill me-2 text-warning"></i>Configurar Alertas</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <form id="form-configurar-alerta">
+                <div class="modal-body p-4">
+                    <input type="hidden" id="alerta-pessoa-id">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-muted">Pessoa / Contato</label>
+                        <div class="fw-bold" id="alerta-pessoa-nome">—</div>
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label for="alerta-dias" class="form-label small fw-semibold text-muted">Antecedência</label>
+                            <select id="alerta-dias" class="form-select form-select-sm">
+                                <option value="0">No dia do aniversário</option>
+                                <option value="1">1 dia antes</option>
+                                <option value="3" selected>3 dias antes</option>
+                                <option value="5">5 dias antes</option>
+                                <option value="7">7 dias antes</option>
+                                <option value="15">15 dias antes</option>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label for="alerta-horario" class="form-label small fw-semibold text-muted">Horário do Disparo</label>
+                            <input type="time" id="alerta-horario" class="form-control form-control-sm" value="09:00">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-muted">Responsáveis a Notificar (Caso de Uso 6)</label>
+                        <div class="d-flex flex-wrap gap-2">
+                            <div class="form-check">
+                                <input class="form-check-input check-resp" type="checkbox" value="RH" id="resp-rh" checked>
+                                <label class="form-check-label small" for="resp-rh">Recursos Humanos</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input check-resp" type="checkbox" value="Gestor" id="resp-gestor" checked>
+                                <label class="form-check-label small" for="resp-gestor">Gestor da Equipe</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input check-resp" type="checkbox" value="Toda a Equipe" id="resp-equipe">
+                                <label class="form-check-label small" for="resp-equipe">Toda a Equipe</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-muted">Canais de Notificação</label>
+                        <div class="d-flex flex-wrap gap-2">
+                            <div class="form-check">
+                                <input class="form-check-input check-canal" type="checkbox" value="E-mail" id="canal-email" checked>
+                                <label class="form-check-label small" for="canal-email">E-mail</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input check-canal" type="checkbox" value="WhatsApp" id="canal-whatsapp" checked>
+                                <label class="form-check-label small" for="canal-whatsapp">WhatsApp</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-dark btn-sm">
+                        <i class="bi bi-save me-1"></i> Salvar Configuração de Alerta
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

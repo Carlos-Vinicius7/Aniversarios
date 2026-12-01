@@ -1,0 +1,47 @@
+<!-- ============================================
+     MODAL DE ENVIAR MENSAGEM (Caso de Uso 7)
+     ============================================ -->
+<div class="modal fade" id="modal-enviar-mensagem" tabindex="-1" aria-hidden="true" aria-labelledby="msg-modal-title">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header text-white aniv-modal-header-message">
+                <h5 class="modal-title" id="msg-modal-title"><i class="bi bi-chat-heart me-2"></i>Enviar Mensagem</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body p-4">
+                <input type="hidden" id="msg-pessoa-id">
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold text-muted">Destinatário</label>
+                    <div class="fw-bold" id="msg-destinatario-nome">—</div>
+                    <div class="small text-muted" id="msg-destinatario-info">—</div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="msg-texto" class="form-label small fw-semibold text-muted">Mensagem Comemorativa</label>
+                    <textarea id="msg-texto" class="form-control" rows="5" placeholder="Escreva a mensagem..."></textarea>
+                </div>
+                <p id="msg-template-status" class="small text-muted mb-3" role="status" aria-live="polite"></p>
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="small text-muted">Disparar via:</span>
+                    <div class="btn-group btn-group-sm">
+                    <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-success" id="btn-abrir-whatsapp" aria-disabled="true" tabindex="-1">
+                            <i class="bi bi-whatsapp me-1"></i> WhatsApp
+                        </a>
+                        <a href="#" class="btn btn-primary" id="btn-abrir-email" aria-disabled="true" tabindex="-1">
+                            <i class="bi bi-envelope me-1"></i> E-mail
+                        </a>
+                    </div>
+                </div>
+                <p id="msg-links-status" class="small text-muted mb-0" role="status" aria-live="polite" aria-atomic="true"></p>
+            </div>
+            <div class="modal-footer bg-light">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Fechar</button>
+                <button type="button" class="btn btn-primary btn-sm" id="btn-registrar-envio-msg">
+                    <i class="bi bi-check-circle me-1"></i> Confirmar e Gravar no Histórico
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+

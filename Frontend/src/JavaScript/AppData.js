@@ -4,10 +4,15 @@
  */
 const DadosAplicacao = (() => {
     const URL_API = new URL('../../../../Backend/src/index.php', document.baseURI);
-    const MESES = [
-        'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
-        'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
-    ];
+    const {
+        MESES,
+        parseDataNascimento,
+        calcularIdade,
+        calcularDiasRestantes,
+        formatarDataBR,
+        formatarDataExtenso,
+        tempoAtras
+    } = AppDataDates;
 
     let aniversarios = [];
     let notas = [];
@@ -100,6 +105,40 @@ const DadosAplicacao = (() => {
             data: item.data
         };
     }
+
+    const dashboard = AppDataDashboard.criar({
+        getAniversarios: () => aniversarios,
+        getNotas: () => notas,
+        getAcoes: () => acoes,
+        parseDataNascimento,
+        calcularIdade,
+        calcularDiasRestantes
+    });
+    const notasApi = AppDataNotes.criar({
+        requisitar,
+        normalizarNota,
+        getNotas: () => notas,
+        atualizarNotas: novasNotas => {
+            notas = novasNotas;
+        }
+    });
+    const historicoApi = AppDataHistory.criar({
+        requisitar,
+        getHistorico: () => historico,
+        atualizarHistorico: novoHistorico => {
+            historico = novoHistorico;
+        }
+    });
+    const { carregarHistorico, baixarICS, dispararRotinaAlertas } = historicoApi;
+    const notificacoesApi = AppDataNotifications.criar({
+        requisitar,
+        getAtorAtivo: () => atorAtivo,
+        getAniversarios: () => aniversarios,
+        atualizarAniversarios: novosAniversarios => {
+            aniversarios = novosAniversarios;
+        },
+        carregarHistorico
+    });
 
     async function consultarSessao() {
         return requisitar('auth.sessao');
@@ -256,77 +295,6 @@ const DadosAplicacao = (() => {
         });
     }
 
-    // Caso de Uso 3: Definir Preferências de Celebração
-    async function definirPreferenciasCelebracao(identificadorPessoa, { consentimento, canalPreferido, diasAntecedencia, observacoes }) {
-        const resultado = await requisitar('preferencias.definir', 'POST', {
-            pessoaId: identificadorPessoa,
-            consentimento,
-            canal: canalPreferido,
-            dias: diasAntecedencia,
-            observacoes,
-            ator: atorAtivo
-        });
-        const indice = aniversarios.findIndex(elementoParagrafo => elementoParagrafo.id === String(identificadorPessoa));
-        if (indice !== -1) {
-            aniversarios[indice].consentimento = consentimento;
-            aniversarios[indice].canalPreferido = canalPreferido;
-            aniversarios[indice].diasAntecedencia = diasAntecedencia;
-            aniversarios[indice].observacoesCelebracao = observacoes;
-        }
-        return resultado.preferencia;
-    }
-
-    // Caso de Uso 4: Configurar Alertas
-    async function configurarAlerta({ pessoaId: identificadorPessoa, diasAntecedencia, responsaveis, horario, canais }) {
-        const resultado = await requisitar('alertas.configurar', 'POST', {
-            pessoaId: identificadorPessoa,
-            dias: diasAntecedencia,
-            responsaveis,
-            horario,
-            canais,
-            ator: atorAtivo
-        });
-        await carregarHistorico();
-        return resultado.aviso;
-    }
-
-    // Caso de Uso 6: Notificar Responsáveis
-    async function notificarResponsaveis({ pessoaId: identificadorPessoa, responsaveis, mensagem }) {
-        const resultado = await requisitar('avisos.notificar', 'POST', {
-            pessoaId: identificadorPessoa,
-            responsaveis,
-            mensagem,
-            ator: atorAtivo
-        });
-        await carregarHistorico();
-        return resultado.avisos;
-    }
-
-    // Caso de Uso 7: Enviar Mensagem ao Aniversariante
-    async function enviarMensagem({ pessoaId: identificadorPessoa, mensagem, canal, automatica }) {
-        const resultado = await requisitar('avisos.mensagem', 'POST', {
-            pessoaId: identificadorPessoa,
-            mensagem,
-            canal,
-            automatica,
-            ator: atorAtivo
-        });
-        await carregarHistorico();
-        return resultado.aviso;
-    }
-
-    async function obterTemplateMensagem(identificadorPessoa) {
-        return requisitar('notificacoes.template', 'GET', { pessoaId: identificadorPessoa });
-    }
-
-    async function obterLinkWhatsApp(identificadorPessoa, mensagem = '') {
-        return requisitar('notificacoes.whatsapp', 'POST', { pessoaId: identificadorPessoa, mensagem });
-    }
-
-    async function obterLinkEmail(identificadorPessoa, assunto = '', mensagem = '') {
-        return requisitar('notificacoes.email', 'POST', { pessoaId: identificadorPessoa, assunto, mensagem });
-    }
-
     // Caso de Uso 8: Planejar Ações Comemorativas
     function getAcoes() {
         return acoes;
@@ -365,190 +333,6 @@ const DadosAplicacao = (() => {
         return historico;
     }
 
-    async function carregarHistorico(filtros = {}) {
-        const resultado = await requisitar('avisos.historico', 'GET', filtros);
-        historico = resultado.historico || [];
-        return historico;
-    }
-
-    // Serviço de Notificações / Calendário
-    async function baixarICS() {
-        const resultado = await requisitar('calendario.ics', 'GET');
-        const blob = new Blob([resultado.conteudo], { type: 'text/calendar;charset=utf-8' });
-        const linkNavegacao = document.createElement('a');
-        linkNavegacao.href = URL.createObjectURL(blob);
-        linkNavegacao.download = resultado.nomeArquivo || 'aniversarios.ics';
-        document.body.appendChild(linkNavegacao);
-        linkNavegacao.click();
-        document.body.removeChild(linkNavegacao);
-    }
-
-    async function dispararRotinaAlertas() {
-        const resultado = await requisitar('notificacoes.disparar-rotina', 'POST');
-        await carregarHistorico();
-        return resultado;
-    }
-
-    // ============================================
-    // CÁLCULOS E HELPERS
-    // ============================================
-    function parseDataNascimento(dataISO) {
-        const [ano, mes, dia] = dataISO.split('-').map(Number);
-        return new Date(ano, mes - 1, dia);
-    }
-
-    function calcularIdade(dataNascimento) {
-        const hoje = new Date();
-        const nasc = parseDataNascimento(dataNascimento);
-        let idade = hoje.getFullYear() - nasc.getFullYear();
-        if (hoje.getMonth() < nasc.getMonth()
-            || (hoje.getMonth() === nasc.getMonth() && hoje.getDate() < nasc.getDate())) {
-            idade--;
-        }
-        return Math.max(0, idade);
-    }
-
-    function calcularDiasRestantes(dataNascimento) {
-        const hoje = new Date();
-        hoje.setHours(0, 0, 0, 0);
-        const nasc = parseDataNascimento(dataNascimento);
-        let proximo = new Date(hoje.getFullYear(), nasc.getMonth(), nasc.getDate());
-        if (proximo < hoje) {
-            proximo = new Date(hoje.getFullYear() + 1, nasc.getMonth(), nasc.getDate());
-        }
-        return Math.ceil((proximo - hoje) / (1000 * 60 * 60 * 24));
-    }
-
-    function formatarDataBR(dataISO) {
-        if (!dataISO) return '';
-        const [ano, mes, dia] = dataISO.split('-');
-        return `${dia}/${mes}/${ano}`;
-    }
-
-    function formatarDataExtenso(dataISO) {
-        if (!dataISO) return '';
-        const [ano, mes, dia] = dataISO.split('-');
-        return `${String(Number(dia)).padStart(2, '0')} de ${MESES[Number(mes) - 1]}`;
-    }
-
-    function tempoAtras(dataISO) {
-        if (!dataISO) return '';
-        const instante = dataISO.includes(' ') ? dataISO.replace(' ', 'T') : dataISO;
-        const diffMin = Math.floor((Date.now() - new Date(instante).getTime()) / 60000);
-        if (diffMin < 1) return 'Agora mesmo';
-        if (diffMin < 60) return `Há ${diffMin} min`;
-        const diffH = Math.floor(diffMin / 60);
-        if (diffH < 24) return `Há ${diffH}h`;
-        const diffD = Math.floor(diffH / 24);
-        if (diffD === 1) return 'Ontem';
-        return `Há ${diffD} dias`;
-    }
-
-    // Caso de Uso 5: Acompanhar Próximos Aniversários
-    function getProximosAniversarios(limite = null, equipe = null, periodoDias = 30) {
-        let lista = aniversarios.map(item => ({
-            ...item,
-            diasRestantes: calcularDiasRestantes(item.dataNascimento),
-            idade: calcularIdade(item.dataNascimento)
-        }));
-
-        if (equipe) {
-            lista = lista.filter(item => item.departamento.toLowerCase() === equipe.toLowerCase());
-        }
-
-        if (periodoDias) {
-            lista = lista.filter(item => item.diasRestantes <= periodoDias);
-        }
-
-        lista.sort((itemA, itemB) => itemA.diasRestantes - itemB.diasRestantes);
-        return limite ? lista.slice(0, limite) : lista;
-    }
-
-    function getAniversariosDoMes(mes, ano = null, equipe = null) {
-        let lista = aniversarios.filter(item => parseDataNascimento(item.dataNascimento).getMonth() === mes);
-        if (equipe) {
-            lista = lista.filter(item => item.departamento.toLowerCase() === equipe.toLowerCase());
-        }
-        return lista.map(item => ({
-            ...item,
-            idade: calcularIdade(item.dataNascimento),
-            dia: parseDataNascimento(item.dataNascimento).getDate()
-        })).sort((itemA, itemB) => itemA.dia - itemB.dia);
-    }
-
-    function getAniversariosPorMesResumo(equipe = null) {
-        const resumo = new Array(12).fill(0);
-        aniversarios.forEach(item => {
-            if (equipe && item.departamento.toLowerCase() !== equipe.toLowerCase()) return;
-            resumo[parseDataNascimento(item.dataNascimento).getMonth()]++;
-        });
-        return resumo;
-    }
-
-    function getEstatisticas(equipe = null) {
-        const hoje = new Date();
-        hoje.setHours(0, 0, 0, 0);
-        const fimDeSemana = new Date(hoje);
-        fimDeSemana.setDate(fimDeSemana.getDate() + 7);
-
-        let lista = aniversarios;
-        if (equipe) {
-            lista = lista.filter(item => item.departamento.toLowerCase() === equipe.toLowerCase());
-        }
-
-        let quantidadeHoje = 0;
-        let quantidadeSemana = 0;
-
-        lista.forEach(item => {
-            const dias = calcularDiasRestantes(item.dataNascimento);
-            if (dias === 0) quantidadeHoje++;
-            if (dias <= 7) quantidadeSemana++;
-        });
-
-        const departamentos = Array.from(new Set(aniversarios.map(item => item.departamento).filter(Boolean)));
-
-        return {
-            total: lista.length,
-            hoje: quantidadeHoje,
-            estaSemana: quantidadeSemana,
-            notas: notas.length,
-            acoes: acoes.length,
-            acoesConcluidas: acoes.filter(itemA => itemA.status === 'Concluída').length,
-            grupos: new Set(aniversarios.map(item => item.grupo)).size,
-            departamentos
-        };
-    }
-
-    // ============================================
-    // NOTAS
-    // ============================================
-    function getNotas() {
-        return notas;
-    }
-
-    async function adicionarNota(dadosFormulario) {
-        const resultado = await requisitar('notas.criar', 'POST', dadosFormulario);
-        const nota = normalizarNota(resultado.nota);
-        notas.unshift(nota);
-        return nota;
-    }
-
-    async function atualizarNota(id, dadosFormulario) {
-        const resultado = await requisitar('notas.editar', 'PUT', { ...dadosFormulario, id });
-        const atualizada = normalizarNota(resultado.nota);
-        notas = notas.map(item => item.id === String(id) ? atualizada : item);
-        return atualizada;
-    }
-
-    function getNotasDoDia(dataISO) {
-        return notas.filter(nota => nota.data === dataISO);
-    }
-
-    async function removerNota(id) {
-        await requisitar('notas.excluir', 'DELETE', { id });
-        notas = notas.filter(item => item.id !== String(id));
-    }
-
     function getAtividades() {
         return atividades;
     }
@@ -581,15 +365,9 @@ const DadosAplicacao = (() => {
         removerAniversario,
         filtrarPessoasLocal,
         // Preferências de Celebração (Caso de Uso 3)
-        definirPreferenciasCelebracao,
         // Alertas e Notificações (Casos de Uso 4, 6)
-        configurarAlerta,
-        notificarResponsaveis,
         // Mensagens ao Aniversariante (Caso de Uso 7)
-        enviarMensagem,
-        obterTemplateMensagem,
-        obterLinkWhatsApp,
-        obterLinkEmail,
+        ...notificacoesApi,
         // Planejar Ações Comemorativas (Caso de Uso 8)
         getAcoes,
         planejarAcao,
@@ -601,16 +379,9 @@ const DadosAplicacao = (() => {
         baixarICS,
         dispararRotinaAlertas,
         // Dashboards e Próximos (Caso de Uso 5)
-        getProximosAniversarios,
-        getAniversariosDoMes,
-        getAniversariosPorMesResumo,
-        getEstatisticas,
+        ...dashboard,
         // Notas
-        getNotas,
-        adicionarNota,
-        atualizarNota,
-        removerNota,
-        getNotasDoDia,
+        ...notasApi,
         // Atividades
         getAtividades,
         // Helpers

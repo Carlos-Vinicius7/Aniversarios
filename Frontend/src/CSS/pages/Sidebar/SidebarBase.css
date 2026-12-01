@@ -1,0 +1,42 @@
+/* ============================================
+   SIDEBAR - Gardenia Theme (Dark Green)
+   Bootstrap 5 Responsive Sidebar
+   ============================================ */
+
+/* ---------- CSS Variables ---------- */
+:root {
+    --sidebar-width: 260px;
+    --sidebar-collapsed-width: 72px;
+    --sidebar-bg: var(--bg-dark-purple);
+    --sidebar-bg-hover: var(--bg-light-purple);
+    --sidebar-bg-active: rgba(194, 24, 139, 0.2);
+    --sidebar-text: rgba(255, 255, 255, 0.7);
+    --sidebar-text-hover: var(--text-light);
+    --sidebar-accent: var(--accent-purple);
+    --sidebar-accent-light: var(--accent-peach);
+    --sidebar-border: var(--bg-very-dark);
+    --sidebar-transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    --content-bg: var(--bg-page);
+    --topbar-height: 0px;
+}
+
+/* ---------- Reset & Base ---------- */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Outfit', sans-serif;
+    background-color: var(--content-bg);
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* ---------- Layout Wrapper ---------- */
+.app-wrapper {
+    display: flex;
+    min-height: 100vh;
+}
+

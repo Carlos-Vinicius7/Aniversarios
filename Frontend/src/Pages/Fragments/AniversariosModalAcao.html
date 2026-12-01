@@ -1,0 +1,61 @@
+<!-- ============================================
+     MODAL DE PLANEJAR AÇÃO COMEMORATIVA (Caso de Uso 8)
+     ============================================ -->
+<div class="modal fade" id="modal-planejar-acao" tabindex="-1" aria-hidden="true" aria-labelledby="acao-modal-title">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header text-white aniv-modal-header-action">
+                <h5 class="modal-title" id="acao-modal-title"><i class="bi bi-gift-fill me-2"></i>Planejar Ação Comemorativa</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <form id="form-planejar-acao">
+                <div class="modal-body p-4">
+                    <input type="hidden" id="acao-pessoa-id">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-muted">Aniversariante</label>
+                        <div class="fw-bold" id="acao-aniversariante-nome">—</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="acao-tipo" class="form-label small fw-semibold text-muted">Tipo de Ação</label>
+                        <select id="acao-tipo" class="form-select form-select-sm" required>
+                            <option value="Brinde / Presente">🎁 Brinde / Presente Corporativo</option>
+                            <option value="Cartão Comemorativo">💌 Cartão Comemorativo da Equipe</option>
+                            <option value="Bolo / Evento Interno">🎂 Bolo / Café Comemorativo na Empresa</option>
+                            <option value="Almoço / Happy Hour">🍻 Almoço / Happy Hour de Comemoração</option>
+                            <option value="Outra Ação">✨ Outra Ação Personalizada</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="acao-descricao" class="form-label small fw-semibold text-muted">Descrição da Ação</label>
+                        <textarea id="acao-descricao" class="form-control form-control-sm" rows="3" placeholder="Detalhes do que será feito..." required></textarea>
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label for="acao-responsavel" class="form-label small fw-semibold text-muted">Responsável</label>
+                            <input type="text" id="acao-responsavel" class="form-control form-control-sm" placeholder="ex: RH, Gestor" value="RH" required>
+                        </div>
+                        <div class="col-6">
+                            <label for="acao-data" class="form-label small fw-semibold text-muted">Data Planejada</label>
+                            <input type="date" id="acao-data" class="form-control form-control-sm" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="acao-orcamento" class="form-label small fw-semibold text-muted">Orçamento Estimado (R$)</label>
+                        <input type="number" step="0.01" min="0" id="acao-orcamento" class="form-control form-control-sm" placeholder="0.00" value="0.00">
+                    </div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary btn-sm" id="btn-salvar-acao">
+                        <i class="bi bi-check-lg me-1"></i> Salvar Planejamento
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
