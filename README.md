@@ -10,6 +10,15 @@ Sistema web para cadastrar pessoas e datas de aniversário, organizar celebraç�
 
 > A página inicial e a tela de login foram acessadas em 30/11/2026. A API respondeu com sessão não autenticada quando consultada sem credenciais; os fluxos internos, a persistência e o funcionamento após o login não foram validados nesta verificação. O endereço fornecido usa HTTP; recomenda-se habilitar HTTPS na hospedagem.
 
+### Acesso de demonstração
+
+Conta pública exclusiva para testes, sem dados reais:
+
+- **E-mail:** `ads@gmail.com`
+- **Senha:** `12345678`
+
+Use esta conta somente na demonstração publicada. Não reutilize a senha em outros serviços nem cadastre informações pessoais ou sensíveis.
+
 ## Funcionalidades
 
 - **Dashboard:** indicadores de aniversários, aniversários próximos por período e equipe, atividades recentes e alertas.
