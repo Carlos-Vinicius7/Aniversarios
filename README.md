@@ -168,7 +168,7 @@ Quando o banco não está configurado ou não pode ser acessado, o backend pode 
    DB_PASSWORD=sua_senha
    ```
 
-   Alternativamente, copie `Backend/src/Config/database.example.php` para `Backend/src/Config/database.local.php` e preencha os valores. O arquivo `database.local.php` é local e não deve ser versionado.
+   As variáveis de ambiente têm precedência sobre os valores de `database.local.php`. Alternativamente, copie `Backend/src/Config/database.example.php` para `Backend/src/Config/database.local.php` e preencha os valores. O arquivo `database.local.php` é local e não deve ser versionado.
 
    **Atenção:** o projeto não inclui um script de migração que prepare todo o esquema do banco. A inicialização da API cria algumas tabelas de negócio, mas espera que tabelas como `tbUsuarios`, `tbPreferencias`, `tbNotas` e `tbAtividades` já existam. Prepare o esquema antes de iniciar. Também é necessário provisionar a primeira conta de administrador; a tela de autenticação oferece entrada, mas não contém formulário de cadastro.
 

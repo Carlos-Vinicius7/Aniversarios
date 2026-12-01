@@ -15,6 +15,20 @@ class Connection {
             }
             $configuracao = require $arquivoConfig;
 
+            $variaveisAmbiente = [
+                'host' => 'DB_HOST',
+                'port' => 'DB_PORT',
+                'banco' => 'DB_NAME',
+                'usuario' => 'DB_USER',
+                'senha' => 'DB_PASSWORD',
+            ];
+            foreach ($variaveisAmbiente as $chave => $variavel) {
+                $valor = getenv($variavel);
+                if ($valor !== false && $valor !== '') {
+                    $configuracao[$chave] = $chave === 'port' ? (int) $valor : $valor;
+                }
+            }
+
             foreach (['host', 'port', 'banco', 'usuario', 'senha'] as $chave) {
                 if (!array_key_exists($chave, $configuracao)
                     || ($chave !== 'senha' && $configuracao[$chave] === '')) {
