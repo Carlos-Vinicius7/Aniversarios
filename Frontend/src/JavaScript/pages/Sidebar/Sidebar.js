@@ -125,7 +125,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     'AniversariosModalAlerta.html'
                 ];
                 const respostasModais = await Promise.all(arquivosModais.map(arquivo =>
-                    fetch(caminhoFragmento.replace(/Aniversarios\.html$/, arquivo), {
+                    fetch(caminhoFragmento.replace(/Aniversarios\.html$/, `Aniversarios/${arquivo}`), {
                         signal: controladorRequisicao.signal
                     })
                 ));

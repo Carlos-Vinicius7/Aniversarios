@@ -1,4 +1,4 @@
-@import url(./LandingBase.css);
-@import url(./LandingHero.css);
-@import url(./LandingSections.css);
-@import url(./LandingResponsive.css);
+@import url(./parts/LandingBase.css);
+@import url(./parts/LandingHero.css);
+@import url(./parts/LandingSections.css);
+@import url(./parts/LandingResponsive.css);

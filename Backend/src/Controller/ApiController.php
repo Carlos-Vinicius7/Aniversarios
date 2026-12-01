@@ -25,6 +25,12 @@ use PDO;
 use PDOException;
 use DateTimeImmutable;
 
+require_once __DIR__ . '/ApiControllerMethods/ApiUserManagementMethods.php';
+require_once __DIR__ . '/ApiControllerMethods/ApiAuthenticationMethods.php';
+require_once __DIR__ . '/ApiControllerMethods/ApiApplicationMethods.php';
+require_once __DIR__ . '/ApiControllerMethods/ApiAuthorizationMethods.php';
+require_once __DIR__ . '/ApiControllerMethods/ApiPersistenceMethods.php';
+
 class ApiController
 {
     use ApiUserManagementMethods, ApiAuthenticationMethods, ApiApplicationMethods, ApiAuthorizationMethods, ApiPersistenceMethods;

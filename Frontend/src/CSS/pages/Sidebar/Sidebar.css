@@ -1,8 +1,8 @@
 @import url(../../Global/global.css);
-@import url(./SidebarBase.css);
-@import url(./SidebarNavigation.css);
-@import url(./SidebarCollapsed.css);
-@import url(./SidebarContent.css);
-@import url(./SidebarMobile.css);
-@import url(./SidebarResponsive.css);
-@import url(./SidebarFragments.css);
+@import url(./parts/SidebarBase.css);
+@import url(./parts/SidebarNavigation.css);
+@import url(./parts/SidebarCollapsed.css);
+@import url(./parts/SidebarContent.css);
+@import url(./parts/SidebarMobile.css);
+@import url(./parts/SidebarResponsive.css);
+@import url(./parts/SidebarFragments.css);

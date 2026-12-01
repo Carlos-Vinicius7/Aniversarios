@@ -257,7 +257,7 @@ assertCondition(str_contains($ics, 'BEGIN:VCALENDAR'), "Arquivo iCalendar possui
 assertCondition(str_contains($ics, 'RRULE:FREQ=YEARLY'), "Eventos de aniversário possuem regra anual de recorrência");
 
 // -----------------------------------------------------------------
-require __DIR__ . '/AtoresCasosDeUsoApiTest.php';
+require __DIR__ . '/cases/AtoresCasosDeUsoApiTest.php';
 
 echo "RESULTADO DOS TESTES:\n";
 echo "  Total Passou: {$testesAprovados}\n";
